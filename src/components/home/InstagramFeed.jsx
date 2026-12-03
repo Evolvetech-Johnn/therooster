@@ -1,25 +1,18 @@
-import React, { useState } from "react";
+import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCoverflow, Pagination } from "swiper/modules";
-import { Instagram, Heart, MessageCircle } from "lucide-react";
+import { Instagram } from "lucide-react";
+import { STORE_INFO } from "../../config/storeInfo";
 import { products } from "../../services/mockData"; // Using product images as placeholders
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 import "swiper/css/pagination";
 import "./InstagramFeed.css";
 
-const InstagramFeed = () => {
-  // Select a few images to simulate the feed
-  // Use useState with lazy initialization to generate random stats once on mount
-  const [feedImages] = useState(() =>
-    products.slice(0, 8).map((p) => ({
-      id: p.id,
-      image: p.image,
-      likes: Math.floor(Math.random() * 500) + 50,
-      comments: Math.floor(Math.random() * 50) + 5,
-    })),
-  );
+// Galeria com fotos do cardápio (não são publicações reais do Instagram)
+const feedImages = products.slice(0, 8);
 
+const InstagramFeed = () => {
   return (
     <section className="instagram-section">
       <div className="instagram-header">
@@ -29,12 +22,12 @@ const InstagramFeed = () => {
         <div className="insta-title">
           <h2>Siga-nos no Instagram</h2>
           <a
-            href="https://www.instagram.com/therosther_oficial?igsh=MWI3bW80MWFpcXNsaA%3D%3D"
+            href={STORE_INFO.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="insta-handle"
           >
-            @therosther_oficial
+            {STORE_INFO.instagramHandle}
           </a>
         </div>
       </div>
@@ -62,17 +55,7 @@ const InstagramFeed = () => {
         {feedImages.map((item) => (
           <SwiperSlide key={item.id} className="insta-slide">
             <div className="insta-card">
-              <img src={item.image} alt="Instagram Post" />
-              <div className="insta-overlay">
-                <div className="insta-stats">
-                  <span>
-                    <Heart size={18} fill="white" /> {item.likes}
-                  </span>
-                  <span>
-                    <MessageCircle size={18} fill="white" /> {item.comments}
-                  </span>
-                </div>
-              </div>
+              <img src={item.image} alt={item.name} />
             </div>
           </SwiperSlide>
         ))}
@@ -80,7 +63,7 @@ const InstagramFeed = () => {
 
       <div className="insta-footer">
         <a
-          href="https://www.instagram.com/therosther_oficial?igsh=MWI3bW80MWFpcXNsaA%3D%3D"
+          href={STORE_INFO.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-insta-follow"

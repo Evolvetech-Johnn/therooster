@@ -14,6 +14,8 @@ import { useOrder } from "../../contexts/OrderContext";
 import { useStore } from "../../contexts/StoreContext";
 import { formatCurrency } from "../../utils/formatters";
 import OrderTracker from "../../components/order/OrderTracker";
+import { STORE_INFO } from "../../config/storeInfo";
+import { maskCep, maskPhone } from "../../utils/masks";
 import "./Checkout.css";
 import toast from "react-hot-toast";
 
@@ -38,8 +40,8 @@ const Checkout = () => {
     number: "",
     neighborhood: "",
     complement: "",
-    city: "Indaiatuba", // Área de entrega atual
-    state: "SP",
+    city: STORE_INFO.city, // Área de entrega atual
+    state: STORE_INFO.state,
   });
   const [changeFor, setChangeFor] = useState("");
   const [tableNumber, setTableNumber] = useState("");
@@ -64,30 +66,10 @@ const Checkout = () => {
   const total = subtotal - discount + deliveryFee;
 
   // Input Masking
-  const handlePhoneChange = (e) => {
-    let value = e.target.value.replace(/\D/g, "");
-    if (value.length > 11) value = value.slice(0, 11);
+  const handlePhoneChange = (e) => setPhone(maskPhone(e.target.value));
 
-    // Celular (11 dígitos): (11) 91234-5678 | Fixo (10): (11) 1234-5678
-    const splitAt = value.length === 11 ? 7 : 6;
-    let masked = value;
-    if (value.length > splitAt) {
-      masked = `(${value.slice(0, 2)}) ${value.slice(2, splitAt)}-${value.slice(splitAt)}`;
-    } else if (value.length > 2) {
-      masked = `(${value.slice(0, 2)}) ${value.slice(2)}`;
-    }
-    setPhone(masked);
-  };
-
-  const handleCepChange = (e) => {
-    let value = e.target.value.replace(/\D/g, "");
-    if (value.length > 8) value = value.slice(0, 8);
-
-    if (value.length > 5) {
-      value = `${value.slice(0, 5)}-${value.slice(5)}`;
-    }
-    setAddress({ ...address, cep: value });
-  };
+  const handleCepChange = (e) =>
+    setAddress({ ...address, cep: maskCep(e.target.value) });
 
   const handleFinishOrder = async (e) => {
     e.preventDefault();
@@ -368,9 +350,11 @@ const Checkout = () => {
             <section className="form-section">
               <h3>Retirada no Balcão</h3>
               <div className="pickup-info">
-                <p>
-                  <strong>Endereço:</strong> Rua do Galo, 100 - Centro
-                </p>
+                {STORE_INFO.address && (
+                  <p>
+                    <strong>Endereço:</strong> {STORE_INFO.address}
+                  </p>
+                )}
                 <p>
                   Seu pedido estará pronto em aproximadamente{" "}
                   {storeConfig?.waitTime || "30-40 min"}.
@@ -415,9 +399,11 @@ const Checkout = () => {
                   borderRadius: "var(--radius-md)",
                 }}
               >
-                <p style={{ marginBottom: "0.5rem", fontWeight: "bold" }}>
-                  Chave PIX (CNPJ): 00.000.000/0001-00
-                </p>
+                {STORE_INFO.pixKey && (
+                  <p style={{ marginBottom: "0.5rem", fontWeight: "bold" }}>
+                    Chave PIX: {STORE_INFO.pixKey}
+                  </p>
+                )}
                 <small>O pagamento será confirmado na entrega/retirada.</small>
               </div>
             )}

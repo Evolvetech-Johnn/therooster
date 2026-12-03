@@ -1,9 +1,15 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Minus, Plus, ArrowLeft, Star } from "lucide-react";
+import { Minus, Plus, ArrowLeft } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
 import { useProducts } from "../../contexts/ProductContext";
 import { formatCurrency } from "../../utils/formatters";
+import {
+  EXTRAS_OPTIONS,
+  calculateUnitPrice,
+  countSauces,
+  getFreeSauceCount,
+} from "../../utils/pricing";
 import "./ProductDetails.css";
 
 const ProductDetails = () => {
@@ -15,16 +21,6 @@ const ProductDetails = () => {
   const [selectedExtras, setSelectedExtras] = useState({}); // { id: quantity }
   const [observations, setObservations] = useState("");
 
-  // Mock extras options - Expanded for Sauces logic
-  const extrasOptions = [
-    { id: "bbq", name: "Molho BBQ", price: 3.0, type: "sauce" },
-    { id: "alho", name: "Molho de Alho", price: 3.0, type: "sauce" },
-    { id: "rose", name: "Molho Rosé", price: 3.0, type: "sauce" },
-    { id: "verde", name: "Molho Verde", price: 3.0, type: "sauce" },
-    { id: "batata", name: "Batata Frita Média", price: 8.0, type: "side" },
-    { id: "bacon", name: "Bacon Extra", price: 4.0, type: "addon" },
-  ];
-
   const product = useMemo(() => {
     return getProductById(id);
   }, [id, getProductById]);
@@ -35,16 +31,7 @@ const ProductDetails = () => {
     }
   }, [product, navigate]);
 
-  // Logic: Extract free sauce count from description
-  const maxFreeSauces = useMemo(() => {
-    if (!product) return 0;
-    // Matches "2 molhos", "1 molho", "um molho", "uma molho" (typo handling)
-    const match = product.description.match(/(?:(\d+)|um|uma)\s*molho/i);
-    if (!match) return 0;
-
-    // If a number is captured in group 1, use it. Otherwise it matched "um"/"uma" so return 1.
-    return match[1] ? parseInt(match[1]) : 1;
-  }, [product]);
+  const maxFreeSauces = product ? getFreeSauceCount(product.description) : 0;
 
   const handleExtraChange = (extraId, delta) => {
     setSelectedExtras((prev) => {
@@ -59,48 +46,9 @@ const ProductDetails = () => {
     });
   };
 
-  // Logic: Calculate total price with free sauces deduction
-  const calculateTotalPrice = () => {
-    if (!product) return 0;
-
-    let totalPrice = product.price;
-    let freeSaucesUsed = 0;
-
-    // Separate sauces from other extras
-    const selectedSauces = [];
-    const otherExtras = [];
-
-    Object.entries(selectedExtras).forEach(([id, qty]) => {
-      const extra = extrasOptions.find((e) => e.id === id);
-      if (!extra) return;
-
-      if (extra.type === "sauce") {
-        for (let i = 0; i < qty; i++) {
-          selectedSauces.push(extra);
-        }
-      } else {
-        otherExtras.push({ ...extra, totalQty: qty });
-      }
-    });
-
-    // Calculate price for sauces (first N are free)
-    selectedSauces.forEach((sauce) => {
-      if (freeSaucesUsed < maxFreeSauces) {
-        freeSaucesUsed++;
-      } else {
-        totalPrice += sauce.price;
-      }
-    });
-
-    // Calculate price for other extras
-    otherExtras.forEach((extra) => {
-      totalPrice += extra.price * extra.totalQty;
-    });
-
-    return totalPrice;
-  };
-
-  const currentPrice = calculateTotalPrice();
+  const currentPrice = product
+    ? calculateUnitPrice(product, selectedExtras)
+    : 0;
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -108,7 +56,7 @@ const ProductDetails = () => {
     // Transform selectedExtras map to array for cart
     const extrasList = [];
     Object.entries(selectedExtras).forEach(([id, qty]) => {
-      const extra = extrasOptions.find((e) => e.id === id);
+      const extra = EXTRAS_OPTIONS.find((e) => e.id === id);
       if (extra) {
         extrasList.push({ ...extra, quantity: qty });
       }
@@ -134,14 +82,7 @@ const ProductDetails = () => {
       </div>
     );
 
-  // Helper to count total selected sauces for display logic
-  const totalSelectedSauces = Object.entries(selectedExtras).reduce(
-    (total, [id, qty]) => {
-      const extra = extrasOptions.find((e) => e.id === id);
-      return extra?.type === "sauce" ? total + qty : total;
-    },
-    0,
-  );
+  const totalSelectedSauces = countSauces(selectedExtras);
 
   return (
     <div className="container product-page">
@@ -156,14 +97,6 @@ const ProductDetails = () => {
 
         <div className="product-details-content">
           <h1>{product.name}</h1>
-          <div className="rating">
-            <Star size={16} fill="var(--color-primary)" stroke="none" />
-            <Star size={16} fill="var(--color-primary)" stroke="none" />
-            <Star size={16} fill="var(--color-primary)" stroke="none" />
-            <Star size={16} fill="var(--color-primary)" stroke="none" />
-            <Star size={16} fill="var(--color-primary)" stroke="none" />
-            <span>(4.8)</span>
-          </div>
           <p className="product-desc-large">{product.description}</p>
           <h2 className="product-price-large">
             {formatCurrency(currentPrice)}
@@ -194,7 +127,7 @@ const ProductDetails = () => {
                 )}
               </h3>
               <div className="extras-list">
-                {extrasOptions.map((extra) => {
+                {EXTRAS_OPTIONS.map((extra) => {
                   const qty = selectedExtras[extra.id] || 0;
                   return (
                     <div

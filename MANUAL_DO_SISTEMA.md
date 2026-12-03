@@ -9,20 +9,20 @@ Este documento apresenta uma visão geral de todas as funcionalidades implementa
 ### Catálogo e Menu Digital
 
 - **Navegação Visual:** Menu organizado por categorias (Lanches, Bebidas, Sobremesas, Combos, etc.) com fotos de alta qualidade.
-- **Busca e Filtros:** Facilidade para encontrar produtos específicos.
+- **Filtros:** Navegação por categoria.
 
 ### Detalhes do Produto Inteligente
 
 Ao clicar em um produto, o cliente tem acesso a funcionalidades avançadas:
 
 - **Lógica de Itens Grátis:** O sistema lê a descrição do produto (ex: "Acompanha 2 molhos grátis") e desconta automaticamente o valor desses itens ao serem selecionados. O cliente só paga se exceder a quantidade gratuita.
-- **Controle de Adicionais:** Seletores de quantidade (➕/➖) para adicionar ingredientes extras (bacon, queijo, molhos).
+- **Controle de Adicionais:** Seletores de quantidade (➕/➖) para adicionar extras (bacon, batata, molhos).
 - **Campo de Observações:** Espaço dedicado para personalizar o item (ex: "Sem cebola", "Ponto da carne bem passado").
 
 ### Ofertas e Engajamento
 
 - **Área de Promoções:** Página dedicada a produtos com preços especiais, destacando descontos (De/Por).
-- **Conexão Social:** Integração visual com o Instagram na página inicial, exibindo as últimas postagens para engajar o cliente com a marca.
+- **Conexão Social:** Galeria de fotos do cardápio com link para o Instagram da marca.
 
 ### Carrinho de Compras
 
@@ -45,7 +45,7 @@ O sistema suporta três fluxos distintos de operação, adaptando o formulário 
 ### B. 🛍️ Retirada (Takeaway)
 
 - **Simplicidade:** Remove a necessidade de endereço.
-- **Informação:** Exibe o endereço da loja e o tempo estimado de preparo.
+- **Informação:** Exibe o tempo estimado de preparo e o endereço da loja, quando cadastrado.
 
 ### C. 🍽️ Mesa (Consumo no Local)
 
@@ -57,7 +57,7 @@ O sistema suporta três fluxos distintos de operação, adaptando o formulário 
 
 ## 3. 💳 Pagamentos e Financeiro
 
-- **PIX:** Exibição clara da chave PIX e instruções.
+- **PIX:** Exibe a chave PIX quando cadastrada. A confirmação é manual.
 - **Cartão:** Opção para selecionar pagamento na maquininha (entrega/balcão).
 - **Dinheiro:** Campo inteligente para **Troco**, onde o cliente informa com quanto vai pagar, facilitando o caixa.
 
@@ -70,9 +70,9 @@ O sistema suporta três fluxos distintos de operação, adaptando o formulário 
 - **Numeração Sequencial:** Gera um ID curto e fácil (ex: `#001`, `#002`) para facilitar a comunicação na cozinha e na entrega.
 - **Reset Diário:** A numeração reinicia automaticamente a cada novo dia, mantendo a organização.
 
-### Rastreamento em Tempo Real (Order Tracker)
+### Acompanhamento do Pedido (Order Tracker)
 
-O cliente acompanha o progresso através de uma linha do tempo visual que muda conforme o tipo de pedido:
+O cliente acompanha o progresso através de uma linha do tempo visual que muda conforme o tipo de pedido (somente no mesmo navegador em que o pedido é gerenciado):
 
 1.  **Recebido** ✅
 2.  **Preparando** 👨‍🍳
@@ -88,7 +88,7 @@ O cliente acompanha o progresso através de uma linha do tempo visual que muda c
 
 - **Design Responsivo:** Funciona perfeitamente em celulares, tablets e computadores.
 - **Validações de Segurança:** Impede pedidos sem telefone ou endereço (no caso de delivery).
-- **Persistência de Dados:** Se o cliente fechar o navegador, o carrinho e o pedido atual permanecem salvos (LocalStorage).
+- **Persistência de Dados:** Se o cliente fechar o navegador, o carrinho permanece salvo (LocalStorage).
 - **Observações Gerais:** Campo extra no final do pedido para instruções de entrega (ex: "Campainha quebrada").
 
 ---
@@ -100,8 +100,8 @@ O sistema conta com uma área restrita para gestão completa do negócio, oferec
 ### 💰 Financeiro
 
 - **Visão Geral:** Cards com Receita Total, Despesas Totais e Contas a Pagar.
-- **Fluxo de Caixa:** Acompanhamento de entradas (pedidos realizados) e saídas.
-- **Controle de Despesas:** Tabela para cadastro e gestão de contas (Fornecedores, Energia, etc.) com status de pagamento (Pendente/Pago).
+- **Entradas:** Receita calculada a partir dos pedidos.
+- **Despesas:** Cadastro ainda não disponível.
 
 ### 📦 Gestão de Estoque e Cardápio
 
@@ -133,4 +133,4 @@ Sugerimos iniciar o processo de registro o mais breve possível para assegurar o
 
 ---
 
-> **Status do Sistema:** ✅ Pronto para Operação / Deploy.
+> **Status do Sistema:** protótipo. Sem servidor, os pedidos não chegam à loja a partir de outros aparelhos. Veja `PLANO_DE_MELHORIAS.md`.

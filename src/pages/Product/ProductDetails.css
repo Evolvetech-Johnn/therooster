@@ -50,14 +50,6 @@
   line-height: 1.2;
 }
 
-.rating {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  margin-bottom: 1.5rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
 
 .product-desc-large {
   font-size: 1.1rem;

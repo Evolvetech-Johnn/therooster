@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Instagram, MapPin, Phone, ShieldCheck, FileText } from "lucide-react";
 import "./Footer.css";
+import { STORE_INFO } from "../../config/storeInfo";
 import logoImg from "../../assets/logotherooster-nobg.png";
 
 const Footer = () => {
@@ -22,7 +23,7 @@ const Footer = () => {
             </p>
             <div className="social-links">
               <a
-                href="https://www.instagram.com/therosther_oficial"
+                href={STORE_INFO.instagramUrl}
                 aria-label="Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -56,23 +57,33 @@ const Footer = () => {
             <div className="contact-item">
               <MapPin size={20} className="contact-icon" />
               <p>
-                Rua Exemplo, 123 - Bairro Modelo,
-                <br />
-                Cidade Exemplo, UF - CEP 00000-000
-                <br />
-                Brasil
+                {STORE_INFO.address && (
+                  <>
+                    {STORE_INFO.address}
+                    <br />
+                  </>
+                )}
+                {STORE_INFO.city} - {STORE_INFO.state}
               </p>
             </div>
-            <div className="contact-item">
-              <Phone size={20} className="contact-icon" />
-              <div>
-                <p className="franchise-highlight">
-                  <strong>Seja um franqueado:</strong>
-                  <br />
-                  (XX) XXXXX-XXXX
-                </p>
+            {STORE_INFO.phone && (
+              <div className="contact-item">
+                <Phone size={20} className="contact-icon" />
+                <p>{STORE_INFO.phone}</p>
               </div>
-            </div>
+            )}
+            {STORE_INFO.franchisePhone && (
+              <div className="contact-item">
+                <Phone size={20} className="contact-icon" />
+                <div>
+                  <p className="franchise-highlight">
+                    <strong>Seja um franqueado:</strong>
+                    <br />
+                    {STORE_INFO.franchisePhone}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Saídas temporárias de build, lint e testes
+build_log*.txt
+lint_*.txt
+coverage

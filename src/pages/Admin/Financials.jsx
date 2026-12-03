@@ -11,13 +11,8 @@ const Financials = () => {
         .filter(o => !['Cancelado'].includes(o.status))
         .reduce((acc, curr) => acc + curr.total, 0);
 
-    // Mock expenses for now (could be moved to a context later)
-    const expenses = [
-        { id: 1, name: 'Fornecedor de Frango', date: '2023-10-25', amount: 1200.00, status: 'Pendente' },
-        { id: 2, name: 'Embalagens', date: '2023-10-22', amount: 450.00, status: 'Pago' },
-        { id: 3, name: 'Energia Elétrica', date: '2023-10-10', amount: 380.00, status: 'Pago' },
-        { id: 4, name: 'Internet', date: '2023-10-05', amount: 120.00, status: 'Pago' },
-    ];
+    // Cadastro de despesas previsto para a Sprint 5
+    const expenses = [];
 
     const totalExpenses = expenses.reduce((acc, curr) => acc + curr.amount, 0);
     const pendingExpenses = expenses.filter(e => e.status === 'Pendente').reduce((acc, curr) => acc + curr.amount, 0);
@@ -68,6 +63,13 @@ const Financials = () => {
                             </tr>
                         </thead>
                         <tbody>
+                            {expenses.length === 0 && (
+                                <tr>
+                                    <td colSpan={5} style={{ padding: '1rem', color: 'var(--text-secondary)' }}>
+                                        Nenhuma despesa cadastrada. O cadastro ainda não está disponível.
+                                    </td>
+                                </tr>
+                            )}
                             {expenses.map(expense => (
                                 <tr key={expense.id} style={{ borderBottom: '1px solid var(--color-accent)' }}>
                                     <td style={{ padding: '1rem' }}>{expense.name}</td>

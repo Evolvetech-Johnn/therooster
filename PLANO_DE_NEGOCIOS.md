@@ -3,13 +3,13 @@
 > **Nota:** Este documento foi elaborado com base nas informações extraídas do sistema desenvolvido e do Contrato de Prestação de Serviços. O arquivo "Plano de Negócios" original fornecido apresentou erro de leitura (arquivo corrompido/incompatível), portanto, os dados financeiros específicos foram estimados ou aguardam inserção manual.
 
 ## 1. Resumo Executivo
-**O Negócio:** "The Rosther – Frango no Balde" (nome comercial: The Rooster) é um restaurante especializado em frango frito no balde e hambúrgueres artesanais, situado em Indaiatuba – SP.
+**O Negócio:** "The Rooster – Frango no Balde" é um restaurante especializado em frango frito no balde e hambúrgueres artesanais, situado em Indaiatuba – SP.
 **Proposta de Valor:** Oferecer "frango extra crocante, sequinho e delicioso" com molhos exclusivos, em um modelo que combina a praticidade do delivery com a experiência de consumo no local.
 **Missão:** Proporcionar momentos de alegria e sabor para famílias e amigos através de refeições generosas e de alta qualidade.
 **Visão:** Ser a referência em frango frito na região, reconhecida pela crocância inconfundível e atendimento ágil.
 
 ## 2. Descrição da Empresa
-**Razão Social/Cliente:** The Rosther – Frango no Balde.
+**Marca/Cliente:** The Rooster – Frango no Balde.
 **Localização:** Indaiatuba – SP.
 **Identidade:** Marca vibrante focada no público jovem e familiar, com identidade visual moderna (vermelho/laranja) que estimula o apetite.
 

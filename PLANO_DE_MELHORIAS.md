@@ -41,13 +41,13 @@ O sistema é hoje um **protótipo funcional**, não um sistema pronto para opera
 - Não há backend: pedidos não chegam à loja entre aparelhos.
 - Autenticação é simulada: a senha do admin está no código enviado ao navegador, e **qualquer e-mail** entra como cliente com a senha de teste.
 - Preços e totais são calculados só no navegador e podem ser adulterados.
-- Dados fictícios visíveis ao cliente: chave PIX `00.000.000/0001-00`, endereço "Rua do Galo, 100" no checkout, "Rua Exemplo, 123" no rodapé, telefone de franquia `(XX) XXXXX-XXXX`.
+- Faltam os dados reais da loja (endereço, telefone, chave PIX, horário). Os valores de exemplo foram removidos na Sprint 0.
 - Política de Privacidade e Termos de Uso estão "em elaboração" (LGPD).
 
 ### Funcionais
-- Despesas são fixas no código; o botão "Pagar" não faz nada.
+- Não há cadastro de despesas.
 - Pedido mínimo (R$ 20) está configurado, mas não é aplicado.
-- Taxa de entrega, tempo estimado e horário não têm tela de edição; "Abre às 18:00" é fixo.
+- Taxa de entrega, tempo estimado e horário não têm tela de edição.
 - Disponibilidade de produto (esgotado) não tem botão; preço "de/por" não é editável.
 - Estoque não baixa com as vendas.
 - Adicionais são fixos no código e aparecem até em molhos e sobremesas.
@@ -57,15 +57,13 @@ O sistema é hoje um **protótipo funcional**, não um sistema pronto para opera
 ### Conteúdo
 - "Tiras de Frango" e "Combo Galo Maluco" usam fotos de hambúrguer.
 - Há foto da Coca Zero 2L sem produto cadastrado.
-- Feed do Instagram é simulado, com curtidas aleatórias.
-- Avaliação "4.8" é fixa em todos os produtos.
+- A galeria do Instagram usa fotos do cardápio, não publicações reais.
 
 ### Técnicas
 - Pacote JavaScript de ~930 KB e ~17 MB de imagens PNG.
-- Nenhum teste automatizado nem CI.
+- Testes cobrem só regras principais; não há teste de telas.
 - Cardápio salvo no navegador não recebe mudanças feitas no código.
-- Arquivos soltos na raiz (`build_log*.txt`, `lint_*.txt`, `fix_imports.cjs`); dependência `pdf-parse` aparentemente sem uso.
-- README com badge de deploy sem configurar.
+- Navegadores já usados mantêm o estoque de exemplo gravado anteriormente.
 
 ## 4. Plano por sprints
 
@@ -74,11 +72,13 @@ Premissas: 1 desenvolvedor, sprints de 1 semana (S0) e 2 semanas (demais). As es
 Backend sugerido: **Supabase** (Postgres, autenticação, tempo real, arquivos), mantendo o front na Netlify.
 
 ### Sprint 0 — Preparação (1 semana)
-- [ ] Revisar e versionar as correções desta auditoria
-- [ ] Coletar com o cliente: endereço, telefone, chave PIX, horários, bairros e taxas, fotos corretas
+- [x] Versionar as correções desta auditoria (branch `fix/auditoria-sistema`)
+- [x] Remover dados fictícios e centralizar os dados da loja em `src/config/storeInfo.js`
+- [ ] Coletar com o cliente os itens de `DADOS_DO_CLIENTE.md`
 - [ ] Iniciar registro da marca no INPI (cliente)
-- [ ] Limpar a raiz do repositório e atualizar README e manual
-- [ ] Configurar Vitest e CI (lint, teste, build)
+- [x] Limpar a raiz do repositório e atualizar README e manual
+- [x] Configurar Vitest e CI (lint, teste, build), com Node 24
+- [ ] Enviar a branch ao GitHub e confirmar o CI verde
 
 **Pronto quando:** nenhum dado fictício aparece e o CI está verde.
 

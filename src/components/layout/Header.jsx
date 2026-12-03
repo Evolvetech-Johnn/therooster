@@ -5,6 +5,7 @@ import { useCart } from "../../contexts/CartContext";
 import { useStore } from "../../contexts/StoreContext";
 import { AnimatePresence, motion as Motion } from "framer-motion"; // Animation components
 import logoImg from "../../assets/logotherooster-nobg.png";
+import { STORE_INFO } from "../../config/storeInfo";
 import "./Header.css";
 
 const Header = () => {
@@ -36,13 +37,20 @@ const Header = () => {
             >
               <Clock size={14} />
               <span>
-                {isOpen ? "Aberto Agora" : "Fechado (Abre às 18:00)"}
+                {isOpen
+                  ? "Aberto Agora"
+                  : STORE_INFO.openingTime
+                    ? `Fechado (Abre às ${STORE_INFO.openingTime})`
+                    : "Fechado"}
               </span>
             </div>
             <div className="location-indicator">
               <MapPin size={14} />
               <span>
-                Delivery em <strong>Indaiatuba-SP</strong>
+                Delivery em{" "}
+                <strong>
+                  {STORE_INFO.city}-{STORE_INFO.state}
+                </strong>
               </span>
             </div>
           </div>

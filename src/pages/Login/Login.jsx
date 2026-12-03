@@ -7,7 +7,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login, isLoading } = useAuth();
+  const { user, login, logout, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,6 +27,27 @@ const Login = () => {
     }
   };
 
+  if (user && !isLoading) {
+    return (
+      <div className="container login-container">
+        <div className="login-card">
+          <h2>Minha Conta</h2>
+          <p>
+            Você está conectado como <strong>{user.name}</strong> ({user.email}).
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1.5rem' }}>
+            <Link to={user.role === 'admin' ? '/admin' : '/catalogo'} className="btn btn-primary btn-full">
+              {user.role === 'admin' ? 'Ir para o Painel' : 'Ver Cardápio'}
+            </Link>
+            <button type="button" className="btn btn-secondary btn-full" onClick={logout}>
+              Sair
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="container login-container">
       <div className="login-card">
@@ -35,22 +56,22 @@ const Login = () => {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Email</label>
-            <input 
-              type="email" 
+            <input
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="exemplo@email.com"
-              required 
+              required
             />
           </div>
           <div className="form-group">
             <label>Senha</label>
-            <input 
-              type="password" 
+            <input
+              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Sua senha"
-              required 
+              required
             />
           </div>
           <button type="submit" className="btn btn-primary btn-full" disabled={isLoading}>
@@ -58,9 +79,14 @@ const Login = () => {
           </button>
         </form>
         <div className="login-footer">
-            <p>Não tem conta? <Link to="/cadastro">Cadastre-se</Link></p>
-            <p className="hint">Admin: admin@rooster.com / Rooster@2026</p>
-            <p className="hint">Cliente: cliente@rooster.com / Rooster@2026</p>
+            <p>Não tem conta? <Link to="/cadastro" state={location.state}>Cadastre-se</Link></p>
+            {/* Credenciais de teste: visíveis apenas no ambiente de desenvolvimento */}
+            {import.meta.env.DEV && (
+              <>
+                <p className="hint">Admin: admin@rooster.com / Rooster@2026</p>
+                <p className="hint">Cliente: cliente@rooster.com / Rooster@2026</p>
+              </>
+            )}
         </div>
       </div>
     </div>

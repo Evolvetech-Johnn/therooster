@@ -1,3 +1,80 @@
+/* Header.css */
+.header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.header-wrapper.scrolled {
+  background: rgba(18, 18, 18, 0.85); /* Glassmorphism dark bg */
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.header-wrapper:not(.scrolled) {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.9),
+    rgba(0, 0, 0, 0.6)
+  );
+}
+
+/* Top Bar */
+.top-bar {
+  background: #000;
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.top-bar-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-indicator,
+.location-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status-indicator.open {
+  color: #4ade80; /* Green */
+}
+
+.status-indicator.closed {
+  color: #ef4444; /* Red */
+}
+
+.location-indicator {
+  color: #9ca3af;
+}
+
+.location-indicator strong {
+  color: #fff;
+}
+
+/* Main Header */
+.main-header {
+  padding: 0.75rem 0;
+  transition: padding 0.3s ease;
+}
+
+.scrolled .main-header {
+  padding: 0.5rem 0;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* Logo */
 .header-logo {
   position: relative;

@@ -5,7 +5,7 @@
 /* Sticky Category Navigation */
 .sticky-nav-container {
   position: sticky;
-  top: 70px; /* Approximate Header Height */
+  top: 133px; /* Altura do cabeçalho compacto */
   z-index: 90;
   background: var(--bg-body);
   padding: 1rem 0;
@@ -53,7 +53,17 @@
 /* Menu Sections */
 .menu-section {
   margin-bottom: 3rem;
-  scroll-margin-top: 140px; /* Offset for scrolling to account for sticky headers */
+  scroll-margin-top: 210px; /* Offset for scrolling to account for sticky headers */
+}
+
+@media (max-width: 768px) {
+  .sticky-nav-container {
+    top: 86px; /* Sem a barra de status no celular */
+  }
+
+  .menu-section {
+    scroll-margin-top: 165px;
+  }
 }
 
 .section-header {
@@ -122,14 +132,14 @@
 /* Zoom Button */
 .zoom-btn {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.8);
-  background: rgba(255, 255, 255, 0.4);
+  right: 4px;
+  bottom: 4px;
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -143,8 +153,8 @@
 
 .bs-image:hover .zoom-btn {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-  background: rgba(255, 255, 255, 0.9);
+  transform: scale(1);
+  background: #fff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -220,6 +230,14 @@
   justify-content: center;
   flex-shrink: 0;
   margin-top: auto;
+}
+
+/* Botão "+" visível sobre o card creme */
+.best-seller-item .btn-icon {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+  align-self: flex-end;
 }
 
 /* Drink Specific Styles */

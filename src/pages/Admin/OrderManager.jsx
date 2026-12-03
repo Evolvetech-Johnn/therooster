@@ -1,98 +1,165 @@
 import React from "react";
 import { useOrder } from "../../contexts/OrderContext";
 import {
-  Clock,
   CheckCircle,
   Truck,
   AlertCircle,
   ShoppingBag,
   ChefHat,
+  Utensils,
   ArrowRight,
   XCircle,
+  Archive,
 } from "lucide-react";
 import { formatCurrency } from "../../utils/formatters";
+import {
+  FINAL_STATUSES,
+  ORDER_TYPE_LABELS,
+  PAYMENT_LABELS,
+  getNextStatus,
+  sumRevenue,
+} from "../../utils/orders";
 import "./OrderManager.css";
 
+const columns = [
+  {
+    id: "received",
+    title: "Recebidos",
+    statuses: ["Recebido"],
+    icon: <AlertCircle size={20} />,
+    color: "#3b82f6",
+  },
+  {
+    id: "preparing",
+    title: "Em Preparo",
+    statuses: ["Preparando"],
+    icon: <ChefHat size={20} />,
+    color: "#f59e0b",
+  },
+  {
+    id: "ready",
+    title: "Pronto / Em Rota",
+    statuses: ["Pronto", "Saiu p/ Entrega", "Pronto p/ Retirada"],
+    icon: <CheckCircle size={20} />,
+    color: "#10b981",
+  },
+  {
+    id: "done",
+    title: "Finalizados",
+    statuses: ["Entregue", "Retirado", "Servido"],
+    icon: <Truck size={20} />,
+    color: "#6b7280",
+  },
+];
+
+const typeIcons = {
+  delivery: <Truck size={12} />,
+  pickup: <ShoppingBag size={12} />,
+  dine_in: <Utensils size={12} />,
+};
+
+const OrderCard = ({ order, onAdvance, onCancel, onArchive }) => {
+  const isFinal = FINAL_STATUSES.includes(order.status);
+  const nextStatus = getNextStatus(order.status, order.type);
+
+  return (
+    <div className="order-card">
+      <div className="order-header">
+        <span className="order-id">{order.id}</span>
+        <span className="order-time">
+          {new Date(order.date).toLocaleDateString("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+          })}{" "}
+          {order.time}
+        </span>
+      </div>
+
+      <div className="order-customer">
+        <strong>{order.customer}</strong>
+        <span className={`order-type type-${order.type}`}>
+          {typeIcons[order.type]}
+          {ORDER_TYPE_LABELS[order.type] || order.type}
+          {order.tableNumber ? ` ${order.tableNumber}` : ""}
+        </span>
+      </div>
+
+      {order.itemsList?.length ? (
+        <ul className="order-items">
+          {order.itemsList.map((item) => (
+            <li key={item.cartId || item.id}>
+              <span>
+                {item.quantity}x {item.name}
+              </span>
+              {item.selectedExtras?.length > 0 && (
+                <small>
+                  +{" "}
+                  {item.selectedExtras
+                    .map((extra) => `${extra.quantity}x ${extra.name}`)
+                    .join(", ")}
+                </small>
+              )}
+              {item.observations && (
+                <small className="order-note">Obs: {item.observations}</small>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="order-items">{order.items}</p>
+      )}
+
+      <div className="order-details">
+        {order.observations && (
+          <p className="order-note">Obs. do pedido: {order.observations}</p>
+        )}
+        {order.type === "delivery" && <p>{order.address}</p>}
+        {order.phone && <p>Tel: {order.phone}</p>}
+        {order.paymentMethod && (
+          <p>
+            Pagamento: {PAYMENT_LABELS[order.paymentMethod]}
+            {order.changeFor ? ` (troco para ${order.changeFor})` : ""}
+          </p>
+        )}
+      </div>
+
+      <div className="order-footer">
+        <span className="order-total">{formatCurrency(order.total)}</span>
+        <div className="order-actions">
+          {nextStatus && (
+            <button
+              className="action-btn btn-advance"
+              onClick={() => onAdvance(order.uid, nextStatus)}
+              title={`Avançar para: ${nextStatus}`}
+              aria-label={`Avançar para: ${nextStatus}`}
+            >
+              <ArrowRight size={16} />
+            </button>
+          )}
+          <button
+            className="action-btn btn-delete"
+            onClick={() => (isFinal ? onArchive(order) : onCancel(order))}
+            title={isFinal ? "Arquivar" : "Cancelar"}
+            aria-label={isFinal ? "Arquivar pedido" : "Cancelar pedido"}
+          >
+            {isFinal ? <Archive size={16} /> : <XCircle size={16} />}
+          </button>
+        </div>
+      </div>
+      <div className="status-badge-small">{order.status}</div>
+    </div>
+  );
+};
+
 const OrderManager = () => {
-  const { orders, updateOrderStatus, removeOrder } = useOrder();
+  const { orders, updateOrderStatus, cancelOrder, archiveOrder, getActiveOrders } =
+    useOrder();
 
-  const columns = [
-    {
-      id: "Recebido",
-      title: "Recebidos",
-      icon: <AlertCircle size={20} />,
-      color: "#3b82f6",
-    },
-    {
-      id: "Preparando",
-      title: "Em Preparo",
-      icon: <ChefHat size={20} />,
-      color: "#f59e0b",
-    },
-    {
-      id: "Pronto",
-      title: "Pronto",
-      icon: <CheckCircle size={20} />,
-      color: "#10b981",
-    },
-    {
-      id: "Entregue",
-      title: "Finalizados",
-      icon: <Truck size={20} />,
-      color: "#6b7280",
-    }, // Unified for Delivered/Picked up
-  ];
-
-  const getNextStatus = (currentStatus, type) => {
-    switch (currentStatus) {
-      case "Recebido":
-        return "Preparando";
-      case "Preparando":
-        return "Pronto";
-      case "Pronto":
-        return type === "delivery" ? "Saiu p/ Entrega" : "Pronto p/ Retirada";
-      case "Saiu p/ Entrega":
-        return "Entregue";
-      case "Pronto p/ Retirada":
-        return "Retirado";
-      default:
-        return null;
+  const handleCancel = (order) => {
+    if (window.confirm(`Cancelar o pedido ${order.id} de ${order.customer}?`)) {
+      cancelOrder(order.uid);
     }
   };
-
-  const handleAdvance = (order) => {
-    const next = getNextStatus(order.status, order.type);
-    if (next) {
-      updateOrderStatus(order.id, next);
-    } else if (
-      order.status === "Saiu p/ Entrega" ||
-      order.status === "Pronto p/ Retirada"
-    ) {
-      // Final step to 'Entregue' or 'Retirado'
-      const finalStatus = order.type === "delivery" ? "Entregue" : "Retirado";
-      updateOrderStatus(order.id, finalStatus);
-    }
-  };
-
-  const getColumnOrders = (columnId) => {
-    return orders.filter((order) => {
-      if (columnId === "Entregue") {
-        return [
-          "Entregue",
-          "Retirado",
-          "Saiu p/ Entrega",
-          "Pronto p/ Retirada",
-        ].includes(order.status);
-      }
-      return order.status === columnId;
-    });
-  };
-
-  // Stats
-  const activeOrdersCount = orders.filter(
-    (o) => !["Entregue", "Retirado", "Cancelado"].includes(o.status),
-  ).length;
-  const totalRevenue = orders.reduce((acc, curr) => acc + curr.total, 0);
 
   return (
     <div className="admin-dashboard">
@@ -104,88 +171,53 @@ const OrderManager = () => {
         <div className="stats-container">
           <div className="stat-card">
             <span className="stat-label">Pedidos Ativos</span>
-            <span className="stat-value">{activeOrdersCount}</span>
+            <span className="stat-value">{getActiveOrders().length}</span>
           </div>
           <div className="stat-card">
             <span className="stat-label">Receita Total</span>
-            <span className="stat-value">{formatCurrency(totalRevenue)}</span>
+            <span className="stat-value">
+              {formatCurrency(sumRevenue(orders))}
+            </span>
           </div>
         </div>
       </div>
 
       <div className="kanban-board">
-        {columns.map((col) => (
-          <div key={col.id} className="kanban-column">
-            <div
-              className="column-header"
-              style={{ borderBottomColor: col.color }}
-            >
-              <div className="column-title">
-                {col.icon}
-                <span>{col.title}</span>
-              </div>
-              <span className="column-count">
-                {getColumnOrders(col.id).length}
-              </span>
-            </div>
+        {columns.map((col) => {
+          const columnOrders = orders.filter(
+            (order) => !order.archived && col.statuses.includes(order.status),
+          );
 
-            <div className="column-content">
-              {getColumnOrders(col.id).map((order) => (
-                <div key={order.id} className="order-card">
-                  <div className="order-header">
-                    <span className="order-id">{order.id}</span>
-                    <span className="order-time">{order.time}</span>
-                  </div>
-
-                  <div className="order-customer">
-                    <strong>{order.customer}</strong>
-                    <span className={`order-type type-${order.type}`}>
-                      {order.type === "delivery" ? (
-                        <Truck size={12} />
-                      ) : (
-                        <ShoppingBag size={12} />
-                      )}
-                      {order.type === "delivery" ? "Entrega" : "Retirada"}
-                    </span>
-                  </div>
-
-                  <p className="order-items">{order.items}</p>
-
-                  <div className="order-footer">
-                    <span className="order-total">
-                      {formatCurrency(order.total)}
-                    </span>
-                    <div className="order-actions">
-                      {col.id !== "Entregue" && (
-                        <button
-                          className="action-btn btn-advance"
-                          onClick={() => handleAdvance(order)}
-                          title="Avançar Etapa"
-                        >
-                          <ArrowRight size={16} />
-                        </button>
-                      )}
-                      <button
-                        className="action-btn btn-delete"
-                        onClick={() => removeOrder(order.id)}
-                        title={col.id === "Entregue" ? "Arquivar" : "Cancelar"}
-                      >
-                        <XCircle size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  {/* Show detailed status for the 'Finalizados' column which mixes statuses */}
-                  {col.id === "Entregue" && (
-                    <div className="status-badge-small">{order.status}</div>
-                  )}
+          return (
+            <div key={col.id} className="kanban-column">
+              <div
+                className="column-header"
+                style={{ borderBottomColor: col.color }}
+              >
+                <div className="column-title">
+                  {col.icon}
+                  <span>{col.title}</span>
                 </div>
-              ))}
-              {getColumnOrders(col.id).length === 0 && (
-                <div className="empty-column">Sem pedidos</div>
-              )}
+                <span className="column-count">{columnOrders.length}</span>
+              </div>
+
+              <div className="column-content">
+                {columnOrders.map((order) => (
+                  <OrderCard
+                    key={order.uid}
+                    order={order}
+                    onAdvance={updateOrderStatus}
+                    onCancel={handleCancel}
+                    onArchive={(item) => archiveOrder(item.uid)}
+                  />
+                ))}
+                {columnOrders.length === 0 && (
+                  <div className="empty-column">Sem pedidos</div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

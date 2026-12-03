@@ -1,11 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { useProducts } from "../../contexts/ProductContext";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Plus, Search, Edit, Trash } from "lucide-react";
+import { Plus, Search, Edit, Trash } from "lucide-react";
 
 const Inventory = () => {
   const { products, deleteProduct } = useProducts();
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
   const handleDelete = (id) => {
     if (window.confirm("Tem certeza que deseja excluir este produto?")) {
@@ -48,6 +53,8 @@ const Inventory = () => {
           <input
             type="text"
             placeholder="Buscar produto..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             style={{
               width: "100%",
               padding: "0.75rem 1rem 0.75rem 3rem",
@@ -66,7 +73,7 @@ const Inventory = () => {
             gap: "1rem",
           }}
         >
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <div
               key={product.id}
               style={{

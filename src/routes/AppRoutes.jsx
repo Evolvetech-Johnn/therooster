@@ -19,10 +19,30 @@ import Metrics from "../pages/Admin/Metrics";
 import ProductForm from "../pages/Admin/ProductForm";
 import RawMaterials from "../pages/Admin/RawMaterials";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
+import PendingPage from "../pages/Legal/PendingPage";
 
 const AppRoutes = () => {
   return (
     <Routes>
+      {/* Admin Routes - Protected. Fora do Layout público: o painel tem menu próprio */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute adminOnly={true}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Admin />} /> {/* Default Dashboard */}
+        <Route path="produtos/novo" element={<ProductForm />} />
+        <Route path="produtos/editar/:id" element={<ProductForm />} />
+        <Route path="pedidos" element={<OrderManager />} />
+        <Route path="financeiro" element={<Financials />} />
+        <Route path="cardapio" element={<Inventory />} />
+        <Route path="estoque" element={<RawMaterials />} />
+        <Route path="metricas" element={<Metrics />} />
+      </Route>
+
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="catalogo" element={<Menu />} />
@@ -33,24 +53,14 @@ const AppRoutes = () => {
         <Route path="login" element={<Login />} />
         <Route path="cadastro" element={<Register />} />
 
-        {/* Admin Routes - Protected */}
         <Route
-          path="admin"
-          element={
-            <ProtectedRoute adminOnly={true}>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Admin />} /> {/* Default Dashboard */}
-          <Route path="produtos/novo" element={<ProductForm />} />
-          <Route path="produtos/editar/:id" element={<ProductForm />} />
-          <Route path="pedidos" element={<OrderManager />} />
-          <Route path="financeiro" element={<Financials />} />
-          <Route path="cardapio" element={<Inventory />} />
-          <Route path="estoque" element={<RawMaterials />} />
-          <Route path="metricas" element={<Metrics />} />
-        </Route>
+          path="politica-de-privacidade"
+          element={<PendingPage title="Política de Privacidade" />}
+        />
+        <Route
+          path="termos-de-uso"
+          element={<PendingPage title="Termos de Uso" />}
+        />
 
         {/* Fallback for unknown routes */}
         <Route

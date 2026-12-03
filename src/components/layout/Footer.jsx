@@ -22,7 +22,8 @@ const Footer = () => {
             </p>
             <div className="social-links">
               <a
-                href="#"
+                href="https://www.instagram.com/therosther_oficial"
+                aria-label="Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-btn"
@@ -39,10 +40,10 @@ const Footer = () => {
                 <Link to="/">Home</Link>
               </li>
               <li>
-                <Link to="/#cardapio">Cardápio</Link>
+                <Link to="/catalogo">Cardápio</Link>
               </li>
               <li>
-                <Link to="/#promocoes">Promoções</Link>
+                <Link to="/promocoes">Promoções</Link>
               </li>
               <li>
                 <Link to="/login">Minha Conta</Link>

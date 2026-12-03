@@ -8,13 +8,20 @@ import { formatCurrency } from "../../utils/formatters";
 import "./Cart.css";
 
 const Cart = () => {
-  const { cartItems, removeFromCart, updateQuantity, subtotal, clearCart } =
-    useCart();
+  const {
+    cartItems,
+    removeFromCart,
+    updateQuantity,
+    subtotal,
+    clearCart,
+    coupon,
+    applyCoupon,
+    discount,
+  } = useCart();
   const { isAuthenticated } = useAuth();
   const { storeConfig } = useStore();
   const navigate = useNavigate();
-  const [couponCode, setCouponCode] = useState("");
-  const [discount, setDiscount] = useState(0);
+  const [couponCode, setCouponCode] = useState(coupon);
   const [couponMessage, setCouponMessage] = useState("");
 
   const handleCheckout = () => {
@@ -26,16 +33,14 @@ const Cart = () => {
   };
 
   const handleApplyCoupon = () => {
-    if (couponCode.toUpperCase() === "ROOSTER10") {
-      setDiscount(subtotal * 0.1);
+    if (couponCode.trim() === "") {
+      setCouponMessage({ type: "error", text: "Digite um código." });
+    } else if (applyCoupon(couponCode)) {
       setCouponMessage({
         type: "success",
         text: "Cupom aplicado com sucesso!",
       });
-    } else if (couponCode.trim() === "") {
-      setCouponMessage({ type: "error", text: "Digite um código." });
     } else {
-      setDiscount(0);
       setCouponMessage({ type: "error", text: "Cupom inválido." });
     }
   };
@@ -70,8 +75,14 @@ const Cart = () => {
                 <h3>{item.name}</h3>
                 {item.selectedExtras && item.selectedExtras.length > 0 && (
                   <p className="item-extras">
-                    + {item.selectedExtras.map((e) => e.name).join(", ")}
+                    +{" "}
+                    {item.selectedExtras
+                      .map((e) => `${e.quantity}x ${e.name}`)
+                      .join(", ")}
                   </p>
+                )}
+                {item.observations && (
+                  <p className="item-extras">Obs: {item.observations}</p>
                 )}
                 <p className="item-price">{formatCurrency(item.price)}</p>
               </div>
@@ -108,7 +119,7 @@ const Cart = () => {
 
           <button
             className="btn btn-outline btn-sm clear-cart-btn"
-            onClick={clearCart}
+            onClick={() => clearCart()}
           >
             Esvaziar Carrinho
           </button>

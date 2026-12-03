@@ -9,6 +9,7 @@ import {
   BarChart2,
   LogOut,
   UtensilsCrossed,
+  Store,
 } from "lucide-react";
 import "./Admin.css"; // Reusing/Extending Admin CSS
 
@@ -70,6 +71,10 @@ const AdminLayout = () => {
           ))}
         </nav>
         <div className="sidebar-footer">
+          <Link to="/" className="sidebar-link">
+            <Store size={20} />
+            <span>Ver Site</span>
+          </Link>
           <button onClick={handleLogout} className="sidebar-link logout-btn">
             <LogOut size={20} />
             <span>Sair</span>

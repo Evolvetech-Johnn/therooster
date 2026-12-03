@@ -4,9 +4,11 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useProducts } from "../../contexts/ProductContext";
 import { useStore } from "../../contexts/StoreContext";
 import { useStock } from "../../contexts/StockContext";
+import { useOrder } from "../../contexts/OrderContext";
+import { formatCurrency } from "../../utils/formatters";
+import { getLocalDateKey, sumRevenue } from "../../utils/orders";
 import {
   Package,
-  Users,
   Tag,
   ShoppingBag,
   DollarSign,
@@ -22,7 +24,14 @@ const Admin = () => {
   const { products } = useProducts();
   const { stockItems } = useStock();
   const { isOpen, toggleStoreOpen } = useStore();
+  const { orders } = useOrder();
   const navigate = useNavigate();
+
+  const today = getLocalDateKey();
+  const todayOrders = orders.filter(
+    (order) =>
+      order.status !== "Cancelado" && getLocalDateKey(order.date) === today,
+  );
 
   const lowStockCount = stockItems.filter(
     (item) => item.quantity <= item.minThreshold,
@@ -81,7 +90,7 @@ const Admin = () => {
           </div>
           <div className="stat-info">
             <h3>Pedidos Hoje</h3>
-            <p className="stat-value">32</p>
+            <p className="stat-value">{todayOrders.length}</p>
           </div>
         </div>
         <div
@@ -93,8 +102,10 @@ const Admin = () => {
             <DollarSign size={24} />
           </div>
           <div className="stat-info">
-            <h3>Faturamento</h3>
-            <p className="stat-value">R$ 2.850,00</p>
+            <h3>Faturamento Hoje</h3>
+            <p className="stat-value">
+              {formatCurrency(sumRevenue(todayOrders))}
+            </p>
           </div>
         </div>
         <div

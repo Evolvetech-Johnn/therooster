@@ -130,6 +130,9 @@
 }
 
 .remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
   color: #999;
   transition: color 0.2s;
   padding: 0.5rem;

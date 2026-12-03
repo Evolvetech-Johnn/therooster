@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // android/ contém cópias geradas do build; *.cjs são scripts utilitários Node
+  globalIgnores(['dist', 'android', '**/*.cjs']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

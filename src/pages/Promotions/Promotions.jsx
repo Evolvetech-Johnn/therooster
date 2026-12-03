@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useProducts } from '../../contexts/ProductContext';
 import ProductCard from '../../components/product/ProductCard';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X, Flame } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import { Link } from 'react-router-dom';
@@ -29,7 +29,7 @@ const Promotions = () => {
       </div>
 
       {promoProducts.length > 0 ? (
-        <motion.div layout className="menu-grid">
+        <Motion.div layout className="menu-grid">
           <AnimatePresence mode='popLayout'>
             {promoProducts.map(product => (
               <ProductCard 
@@ -39,7 +39,7 @@ const Promotions = () => {
               />
             ))}
           </AnimatePresence>
-        </motion.div>
+        </Motion.div>
       ) : (
         <div className="no-products text-center">
           <p>Nenhuma promoção ativa no momento. Fique ligado!</p>
@@ -49,14 +49,14 @@ const Promotions = () => {
        {/* Product Modal (Reused) */}
        <AnimatePresence>
           {selectedProduct && (
-            <motion.div
+            <Motion.div
               className="product-modal-overlay"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedProduct(null)}
             >
-              <motion.div
+              <Motion.div
                 className="product-modal-content"
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -88,8 +88,8 @@ const Promotions = () => {
                     Ver Detalhes Completos
                   </Link>
                 </div>
-              </motion.div>
-            </motion.div>
+              </Motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
     </div>

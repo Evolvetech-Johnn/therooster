@@ -19,7 +19,7 @@ import toast from "react-hot-toast";
 
 const Checkout = () => {
   const { user, isAuthenticated } = useAuth();
-  const { cartItems, subtotal, clearCart } = useCart();
+  const { cartItems, subtotal, discount, coupon, clearCart } = useCart();
   const { addOrder, orders } = useOrder();
   const { storeConfig } = useStore();
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ const Checkout = () => {
   const [success, setSuccess] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("pix");
   const [orderType, setOrderType] = useState("delivery"); // 'delivery' or 'pickup'
-  const [createdOrderId, setCreatedOrderId] = useState(null);
+  const [createdOrderUid, setCreatedOrderUid] = useState(null);
 
   // Form States
   const [phone, setPhone] = useState(user?.phone || "");
@@ -38,7 +38,7 @@ const Checkout = () => {
     number: "",
     neighborhood: "",
     complement: "",
-    city: "São Paulo", // Default or fetched
+    city: "Indaiatuba", // Área de entrega atual
     state: "SP",
   });
   const [changeFor, setChangeFor] = useState("");
@@ -50,7 +50,7 @@ const Checkout = () => {
   useEffect(() => {
     if (!isAuthenticated) {
       toast.error("Faça login para continuar");
-      navigate("/login");
+      navigate("/login", { state: { from: "/checkout" } });
       return;
     }
     if (cartItems.length === 0 && !success) {
@@ -60,21 +60,23 @@ const Checkout = () => {
   }, [isAuthenticated, cartItems, navigate, success]);
 
   const deliveryFee =
-    orderType === "delivery" ? storeConfig?.deliveryFee || 5.0 : 0;
-  const total = subtotal + deliveryFee;
+    orderType === "delivery" ? (storeConfig?.deliveryFee ?? 5.0) : 0;
+  const total = subtotal - discount + deliveryFee;
 
   // Input Masking
   const handlePhoneChange = (e) => {
     let value = e.target.value.replace(/\D/g, "");
     if (value.length > 11) value = value.slice(0, 11);
 
-    if (value.length > 2) {
-      value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+    // Celular (11 dígitos): (11) 91234-5678 | Fixo (10): (11) 1234-5678
+    const splitAt = value.length === 11 ? 7 : 6;
+    let masked = value;
+    if (value.length > splitAt) {
+      masked = `(${value.slice(0, 2)}) ${value.slice(2, splitAt)}-${value.slice(splitAt)}`;
+    } else if (value.length > 2) {
+      masked = `(${value.slice(0, 2)}) ${value.slice(2)}`;
     }
-    if (value.length > 9) {
-      value = `${value.slice(0, 9)}-${value.slice(9)}`;
-    }
-    setPhone(value);
+    setPhone(masked);
   };
 
   const handleCepChange = (e) => {
@@ -121,11 +123,6 @@ const Checkout = () => {
       return;
     }
 
-    if (paymentMethod === "cash" && changeFor) {
-      // Optional: Validate if changeFor is greater than total
-      // Simple check just to ensure it's not text garbage if needed
-    }
-
     setLoading(true);
 
     // Simulate API call
@@ -152,23 +149,23 @@ const Checkout = () => {
         observations: orderObservations,
         address: fullAddress,
         deliveryFee: deliveryFee,
-        status: "Recebido", // Initial status
-        createdAt: new Date().toISOString()
+        coupon: coupon || null,
+        discount: discount,
       };
 
       const createdOrder = addOrder(newOrder);
-      setCreatedOrderId(createdOrder.id);
+      setCreatedOrderUid(createdOrder.uid);
 
       setLoading(false);
       setSuccess(true);
-      clearCart();
+      clearCart({ silent: true });
       toast.success("Pedido realizado com sucesso!");
     }, 1500);
   };
 
   // Get real-time status from context if order exists
-  const currentOrder = createdOrderId
-    ? orders.find((o) => o.id === createdOrderId)
+  const currentOrder = createdOrderUid
+    ? orders.find((o) => o.uid === createdOrderUid)
     : null;
 
   const getStepFromStatus = (status) => {
@@ -183,6 +180,7 @@ const Checkout = () => {
       case "Pronto p/ Retirada":
       case "Entregue":
       case "Retirado":
+      case "Servido":
         return 4;
       default:
         return 1;
@@ -198,9 +196,13 @@ const Checkout = () => {
           <div className="success-icon">🎉</div>
           <h2>Pedido Confirmado!</h2>
           <p>Obrigado pela sua compra, {user?.name}.</p>
-          <p>Seu pedido está sendo preparado com carinho.</p>
+          <p>
+            {currentOrder?.status === "Cancelado"
+              ? "Este pedido foi cancelado. Fale com a loja."
+              : "Seu pedido está sendo preparado com carinho."}
+          </p>
           <p className="order-id-display">
-            Pedido: <strong>{createdOrderId}</strong>
+            Pedido: <strong>{currentOrder?.id}</strong>
           </p>
 
           <OrderTracker orderType={orderType} currentStep={currentStep} />
@@ -462,6 +464,12 @@ const Checkout = () => {
               <span>Subtotal</span>
               <span>{formatCurrency(subtotal)}</span>
             </div>
+            {discount > 0 && (
+              <div className="summary-row">
+                <span>Desconto ({coupon})</span>
+                <span>- {formatCurrency(discount)}</span>
+              </div>
+            )}
             <div className="summary-row">
               <span>Entrega</span>
               <span>{formatCurrency(deliveryFee)}</span>

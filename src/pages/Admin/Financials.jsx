@@ -73,7 +73,7 @@ const Financials = () => {
                                     <td style={{ padding: '1rem' }}>{expense.name}</td>
                                     <td style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                         <Calendar size={16} color="var(--text-secondary)" />
-                                        {new Date(expense.date).toLocaleDateString('pt-BR')}
+                                        {new Date(`${expense.date}T00:00:00`).toLocaleDateString('pt-BR')}
                                     </td>
                                     <td style={{ padding: '1rem', fontWeight: 'bold' }}>{formatCurrency(expense.amount)}</td>
                                     <td style={{ padding: '1rem' }}>

@@ -93,7 +93,7 @@ const Home = () => {
     const element = document.getElementById(id);
     if (element) {
       // Offset for sticky header
-      const headerOffset = 140;
+      const headerOffset = window.innerWidth <= 768 ? 165 : 210;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition =
         elementPosition + window.pageYOffset - headerOffset;

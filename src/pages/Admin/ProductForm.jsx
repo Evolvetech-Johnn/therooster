@@ -1,41 +1,28 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useProducts } from '../../contexts/ProductContext';
 import { ArrowLeft, Save, Trash, Image as ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const ProductForm = () => {
-    const { id } = useParams();
+const ProductFormContent = ({ id }) => {
     const navigate = useNavigate();
     const { getProductById, addProduct, updateProduct, deleteProduct, categories } = useProducts();
     
     const isEditing = !!id;
     
-    const [formData, setFormData] = useState({
-        name: '',
-        description: '',
-        price: '',
-        category: 'lanches',
-        image: '' // We'll just use a text input for URL for now, or keep it empty
-    });
+    const product = isEditing ? getProductById(id) : null;
 
-    useEffect(() => {
-        if (isEditing) {
-            const product = getProductById(id);
-            if (product) {
-                setFormData({
-                    name: product.name,
-                    description: product.description,
-                    price: product.price,
-                    category: product.category,
-                    image: product.image || ''
-                });
-            } else {
-                toast.error('Produto não encontrado');
-                navigate('/admin');
-            }
-        }
-    }, [id, isEditing, getProductById, navigate]);
+    const [formData, setFormData] = useState(() => ({
+        name: product?.name || '',
+        description: product?.description || '',
+        price: product?.price ?? '',
+        category: product?.category || 'lanches',
+        image: product?.image || ''
+    }));
+
+    if (isEditing && !product) {
+        return <Navigate to="/admin/cardapio" replace />;
+    }
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -74,7 +61,7 @@ const ProductForm = () => {
         if (window.confirm('Tem certeza que deseja excluir este produto?')) {
             deleteProduct(id);
             toast.success('Produto excluído');
-            navigate('/admin');
+            navigate('/admin/cardapio');
         }
     };
 
@@ -239,6 +226,12 @@ const ProductForm = () => {
             </div>
         </div>
     );
+};
+
+// A "key" recria o formulário ao trocar de produto
+const ProductForm = () => {
+    const { id } = useParams();
+    return <ProductFormContent key={id || 'novo'} id={id} />;
 };
 
 export default ProductForm;

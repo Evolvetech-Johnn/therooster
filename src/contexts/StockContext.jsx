@@ -1,23 +1,26 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { readStorage } from '../utils/storage';
+
+const DEFAULT_STOCK = [
+    { id: '1', name: 'Frango em Pedaços', quantity: 40, unit: 'kg', minThreshold: 10 },
+    { id: '2', name: 'Batata', quantity: 60, unit: 'kg', minThreshold: 15 },
+    { id: '3', name: 'Coca Cola 350ml', quantity: 120, unit: 'latas', minThreshold: 24 },
+    { id: '4', name: 'Óleo de Fritura', quantity: 20, unit: 'litros', minThreshold: 5 },
+    { id: '5', name: 'Embalagem Balde', quantity: 100, unit: 'unidades', minThreshold: 20 },
+];
 
 const StockContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useStock = () => {
     return useContext(StockContext);
 };
 
 export const StockProvider = ({ children }) => {
-    const [stockItems, setStockItems] = useState(() => {
-        const savedStock = localStorage.getItem('theRoosterStock');
-        return savedStock ? JSON.parse(savedStock) : [
-            { id: '1', name: 'Frango em Pedaços', quantity: 40, unit: 'kg', minThreshold: 10 },
-            { id: '2', name: 'Batata', quantity: 60, unit: 'kg', minThreshold: 15 },
-            { id: '3', name: 'Coca Cola 350ml', quantity: 120, unit: 'latas', minThreshold: 24 },
-            { id: '4', name: 'Óleo de Fritura', quantity: 20, unit: 'litros', minThreshold: 5 },
-            { id: '5', name: 'Embalagem Balde', quantity: 100, unit: 'unidades', minThreshold: 20 },
-        ];
-    });
+    const [stockItems, setStockItems] = useState(() =>
+        readStorage('theRoosterStock', DEFAULT_STOCK)
+    );
 
     useEffect(() => {
         localStorage.setItem('theRoosterStock', JSON.stringify(stockItems));

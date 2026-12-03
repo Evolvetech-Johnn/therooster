@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import '../Login/Login.css'; // Reusing Login styles
 
@@ -14,6 +14,7 @@ const Register = () => {
   const [error, setError] = useState('');
   const { register, isLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleChange = (e) => {
       setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,13 +24,17 @@ const Register = () => {
     e.preventDefault();
     setError('');
 
+    if (formData.password.length < 6) {
+        return setError('A senha deve ter no mínimo 6 caracteres.');
+    }
+
     if (formData.password !== formData.confirmPassword) {
         return setError('As senhas não coincidem.');
     }
 
     const result = await register(formData);
     if (result.success) {
-      navigate('/');
+      navigate(location.state?.from || '/');
     } else {
       setError('Erro ao criar conta. Tente novamente.');
     }

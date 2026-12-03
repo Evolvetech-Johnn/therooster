@@ -2,7 +2,8 @@ import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination, Autoplay, EffectFade } from 'swiper/modules';
 import { Link } from 'react-router-dom';
-import { products } from '../../services/mockData';
+import { useProducts } from '../../contexts/ProductContext';
+import { formatCurrency } from '../../utils/formatters';
 
 // Import Swiper styles
 import 'swiper/css';
@@ -11,15 +12,20 @@ import 'swiper/css/effect-fade';
 import './HeroSlider.css';
 
 const HeroSlider = () => {
-  // Select hero products - Add more variety for the cycle
+  // Usa o cardápio atual para refletir preços e exclusões feitos no painel
+  const { products } = useProducts();
   const heroProducts = [
-    products.find(p => p.id === 19), // Combo Família Real
-    products.find(p => p.id === 10), // 10 em 1 Mega Combo
-    products.find(p => p.id === 16), // 5 em 1 Super Combo
-    products.find(p => p.id === 3),  // Galo Maluco
-    products.find(p => p.id === 20), // Balde 
-    products.find(p => p.id === 5),  // Another Burger
-  ].filter(Boolean);
+    19, // Combo Família Real
+    10, // 10 em 1 Mega Combo
+    16, // 5 em 1 Super Combo
+    3,  // Galo Maluco
+    12, // Balde p/ 5 Pessoas
+    5,  // Rooster Classic
+  ]
+    .map(id => products.find(p => p.id === id))
+    .filter(Boolean);
+
+  if (heroProducts.length === 0) return null;
 
   return (
     <div className="hero-slider-container">
@@ -46,7 +52,7 @@ const HeroSlider = () => {
                             <Link to={`/produto/${product.id}`} className="btn-hero btn-order">
                                 Peça Agora
                             </Link>
-                            <span className="hero-price">R$ {product.price.toFixed(2).replace('.', ',')}</span>
+                            <span className="hero-price">{formatCurrency(product.price)}</span>
                         </div>
                     </div>
                     <div className="hero-image-wrapper">

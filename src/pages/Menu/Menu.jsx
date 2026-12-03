@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useProducts } from '../../contexts/ProductContext';
 import ProductCard from '../../components/product/ProductCard';
 import { categories } from '../../services/mockData';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
 import { Link } from 'react-router-dom';
@@ -42,7 +42,7 @@ const Menu = () => {
       </div>
 
       {/* Product Grid */}
-      <motion.div layout className="menu-grid">
+      <Motion.div layout className="menu-grid">
         <AnimatePresence mode='popLayout'>
           {filteredProducts.map(product => (
             <ProductCard 
@@ -52,7 +52,7 @@ const Menu = () => {
             />
           ))}
         </AnimatePresence>
-      </motion.div>
+      </Motion.div>
 
       {filteredProducts.length === 0 && (
         <div className="no-products text-center">
@@ -63,14 +63,14 @@ const Menu = () => {
       {/* Product Modal (Reused) */}
       <AnimatePresence>
           {selectedProduct && (
-            <motion.div
+            <Motion.div
               className="product-modal-overlay"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedProduct(null)}
             >
-              <motion.div
+              <Motion.div
                 className="product-modal-content"
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -102,8 +102,8 @@ const Menu = () => {
                     Ver Detalhes Completos
                   </Link>
                 </div>
-              </motion.div>
-            </motion.div>
+              </Motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
     </div>

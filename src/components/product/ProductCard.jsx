@@ -2,11 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Maximize2 } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 
 const ProductCard = ({ product, onZoom }) => {
   return (
-    <motion.div
+    <Motion.div
       layout
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -47,7 +47,7 @@ const ProductCard = ({ product, onZoom }) => {
       >
         +
       </Link>
-    </motion.div>
+    </Motion.div>
   );
 };
 

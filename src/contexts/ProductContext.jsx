@@ -1,9 +1,12 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { products as initialProducts, categories } from '../services/mockData';
 import { v4 as uuidv4 } from 'uuid';
+import { readStorage } from '../utils/storage';
+import { FALLBACK_IMAGE, refreshSeedImage } from '../utils/productImages';
 
 const ProductContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useProducts = () => {
     const context = useContext(ProductContext);
     if (!context) {
@@ -14,12 +17,9 @@ export const useProducts = () => {
 
 export const ProductProvider = ({ children }) => {
     // Load from localStorage if available, otherwise use mockData
-    const [products, setProducts] = useState(() => {
-        const savedProducts = localStorage.getItem('therooster_products');
-        return savedProducts ? JSON.parse(savedProducts) : initialProducts;
-    });
-
-    const [allCategories, setCategories] = useState(categories);
+    const [products, setProducts] = useState(() =>
+        readStorage('therooster_products', initialProducts).map(refreshSeedImage)
+    );
 
     // Persist to localStorage whenever products change
     useEffect(() => {
@@ -29,7 +29,8 @@ export const ProductProvider = ({ children }) => {
     const addProduct = (productData) => {
         const newProduct = {
             id: uuidv4(),
-            ...productData
+            ...productData,
+            image: productData.image || FALLBACK_IMAGE
         };
         setProducts(prev => [...prev, newProduct]);
         return newProduct;
@@ -64,7 +65,7 @@ export const ProductProvider = ({ children }) => {
     return (
         <ProductContext.Provider value={{
             products,
-            categories: allCategories,
+            categories,
             addProduct,
             updateProduct,
             deleteProduct,

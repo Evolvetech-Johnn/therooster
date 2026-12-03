@@ -1,7 +1,3 @@
-// Fallback placeholder
-const placeholderImg =
-  "https://images.unsplash.com/photo-1563897539633-7374c276c212?w=500&q=80";
-
 // --- Product Images Imports ---
 
 // Lanches
@@ -52,7 +48,6 @@ import imgCocaZero350 from "../assets/img-produtos/Coca Zero 350ml.png";
 import imgSprite350 from "../assets/img-produtos/Sprite Original 350ml.png";
 import imgCoca2L from "../assets/img-produtos/Coca-Cola 2 Litros.png";
 import imgGuarana2L from "../assets/img-produtos/Guaraná Antártica 2 Litros.png";
-import imgCocaZero2L from "../assets/img-produtos/Refrigerante Coca Cola Zero Açucares 2l.png";
 import imgCocaZero600 from "../assets/img-produtos/Coca Zero 600ml.png";
 import imgHeineken from "../assets/img-produtos/Cerveja Heineken 330ml.png";
 

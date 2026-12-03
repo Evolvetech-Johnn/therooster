@@ -1,6 +1,14 @@
 import React, { createContext, useState, useContext } from 'react';
+import { readStorage } from '../utils/storage';
 
 const AuthContext = createContext();
+
+const withoutPassword = (data) => {
+  const safe = { ...data };
+  delete safe.password;
+  delete safe.confirmPassword;
+  return safe;
+};
 
 // Mock Users Configuration - In a real app, this would be in a database
 const MOCK_USERS = {
@@ -22,8 +30,12 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const storedUser = localStorage.getItem('theRoosterUser');
-    return storedUser ? JSON.parse(storedUser) : null;
+    const storedUser = readStorage('theRoosterUser', null);
+    if (!storedUser) return null;
+    // Limpa senhas gravadas por versões anteriores
+    const safeUser = withoutPassword(storedUser);
+    localStorage.setItem('theRoosterUser', JSON.stringify(safeUser));
+    return safeUser;
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -54,7 +66,7 @@ export const AuthProvider = ({ children }) => {
   const register = async (data) => {
     setIsLoading(true);
     await new Promise(resolve => setTimeout(resolve, 800));
-    const newUser = { id: Date.now(), ...data, role: 'client' };
+    const newUser = { id: Date.now(), ...withoutPassword(data), role: 'client' };
     setUser(newUser);
     localStorage.setItem('theRoosterUser', JSON.stringify(newUser));
     setIsLoading(false);

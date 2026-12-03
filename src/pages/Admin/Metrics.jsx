@@ -1,5 +1,6 @@
 import React from 'react';
 import { useOrder } from '../../contexts/OrderContext';
+import { getLocalDateKey, sumRevenue } from '../../utils/orders';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
 const Metrics = () => {
@@ -7,23 +8,22 @@ const Metrics = () => {
 
     // 1. Weekly Sales Logic
     const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    const salesByDay = days.map(day => ({ name: day, vendas: 0 }));
+    const validOrders = orders.filter(order => order.status !== 'Cancelado');
 
-    orders.forEach(order => {
-        if (!['Cancelado'].includes(order.status)) {
-            const date = new Date(order.date);
-            if (!isNaN(date)) {
-                const dayIndex = date.getDay();
-                if (salesByDay[dayIndex]) {
-                    salesByDay[dayIndex].vendas += order.total;
-                }
-            }
-        }
+    // Últimos 7 dias, terminando hoje
+    const salesByDay = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date();
+        date.setDate(date.getDate() - (6 - index));
+        const key = getLocalDateKey(date);
+        const vendas = sumRevenue(
+            validOrders.filter(order => order.date && getLocalDateKey(order.date) === key)
+        );
+        return { name: days[date.getDay()], vendas };
     });
 
     // 2. Top Products Logic
     const productCounts = {};
-    orders.forEach(order => {
+    validOrders.forEach(order => {
         // Try to use structured itemsList first
         if (order.itemsList && order.itemsList.length > 0) {
             order.itemsList.forEach(item => {

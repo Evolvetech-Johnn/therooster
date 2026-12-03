@@ -15,6 +15,11 @@
   --bg-card-light: #F5E6D3; /* Cream Chicken */
   --bg-input: #1A1A1A;
   --bg-hover: #252525;
+  --bg-hover-light: #333333;
+  --bg-main: #0F0F0F;
+  --bg-secondary: #161616;
+  --border-color: #2A2A2A;
+  --color-primary-dark: #C9461A;
 
   /* Typography */
   --font-heading: 'Bebas Neue', sans-serif;
@@ -101,13 +106,28 @@ button {
 }
 
 .btn-secondary {
-  background-color: var(--color-secondary);
-  color: var(--bg-body);
+  background-color: var(--color-accent);
+  color: var(--text-main);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-hover-light);
 }
 
 .btn-outline {
+  background: transparent;
   border: 1px solid var(--color-accent);
   color: var(--text-main);
+}
+
+.btn-danger {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.btn-success {
+  background-color: #22c55e;
+  color: #fff;
 }
 
 .btn-outline:hover {

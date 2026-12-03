@@ -1,86 +1,95 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { v4 as uuidv4 } from "uuid";
+import { readStorage } from "../utils/storage";
+import { FINAL_STATUSES, getLocalDateKey } from "../utils/orders";
+
+const ORDERS_KEY = "rooster_orders";
+const SEQUENCE_KEY = "rooster_order_sequence";
 
 const OrderContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useOrder = () => {
   return useContext(OrderContext);
 };
 
+// O "id" é a senha diária (#001) e se repete entre dias; o "uid" é a chave única.
+const loadOrders = () =>
+  readStorage(ORDERS_KEY, []).map((order, index) =>
+    order.uid
+      ? order
+      : { ...order, uid: `legacy-${order.date || index}-${order.id}` },
+  );
+
+const generateOrderId = () => {
+  const today = getLocalDateKey();
+  const sequence = readStorage(SEQUENCE_KEY, null);
+  const count = sequence?.date === today ? sequence.lastCount + 1 : 1;
+
+  localStorage.setItem(
+    SEQUENCE_KEY,
+    JSON.stringify({ date: today, lastCount: count }),
+  );
+
+  return `#${String(count).padStart(3, "0")}`;
+};
+
 export const OrderProvider = ({ children }) => {
-  const [orders, setOrders] = useState(() => {
-    const savedOrders = localStorage.getItem("rooster_orders");
-    if (savedOrders) {
-      return JSON.parse(savedOrders);
-    }
-    // Initialize with empty array for real persistence
-    return [];
-  });
+  const [orders, setOrders] = useState(loadOrders);
 
   useEffect(() => {
-    localStorage.setItem("rooster_orders", JSON.stringify(orders));
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
   }, [orders]);
 
-  const generateOrderId = () => {
-    const today = new Date().toISOString().split('T')[0];
-    const sequenceData = localStorage.getItem("rooster_order_sequence");
-    
-    let count = 1;
-    
-    if (sequenceData) {
-      const { date, lastCount } = JSON.parse(sequenceData);
-      if (date === today) {
-        count = lastCount + 1;
-      }
-    }
-    
-    localStorage.setItem("rooster_order_sequence", JSON.stringify({
-      date: today,
-      lastCount: count
-    }));
-    
-    return `#${String(count).padStart(3, '0')}`;
-  };
+  // Sincroniza abas abertas no mesmo navegador (ex.: cliente e painel)
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key === ORDERS_KEY) setOrders(loadOrders());
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   const addOrder = (newOrder) => {
+    const now = new Date();
     const orderWithId = {
       ...newOrder,
-      id: generateOrderId(), // Sequential daily ID
+      uid: uuidv4(),
+      id: generateOrderId(),
       status: "Recebido",
-      time: new Date().toLocaleTimeString([], {
+      time: now.toLocaleTimeString("pt-BR", {
         hour: "2-digit",
         minute: "2-digit",
       }),
-      date: new Date().toISOString(),
+      date: now.toISOString(),
     };
     setOrders((prevOrders) => [orderWithId, ...prevOrders]);
     return orderWithId;
   };
 
-  const updateOrderStatus = (orderId, newStatus) => {
+  const patchOrder = (uid, changes) => {
     setOrders((prevOrders) =>
       prevOrders.map((order) =>
-        order.id === orderId ? { ...order, status: newStatus } : order,
+        order.uid === uid ? { ...order, ...changes } : order,
       ),
     );
   };
 
-  const removeOrder = (orderId) => {
-    setOrders((prevOrders) =>
-      prevOrders.filter((order) => order.id !== orderId),
-    );
-  };
+  const updateOrderStatus = (uid, status) => patchOrder(uid, { status });
+  // Cancelar e arquivar preservam o histórico usado no financeiro e nas métricas
+  const cancelOrder = (uid) => patchOrder(uid, { status: "Cancelado" });
+  const archiveOrder = (uid) => patchOrder(uid, { archived: true });
 
   const getActiveOrders = () => {
-    return orders.filter(
-      (order) => !["Entregue", "Retirado", "Cancelado"].includes(order.status),
-    );
+    return orders.filter((order) => !FINAL_STATUSES.includes(order.status));
   };
 
   const value = {
     orders,
     addOrder,
     updateOrderStatus,
-    removeOrder,
+    cancelOrder,
+    archiveOrder,
     getActiveOrders,
   };
 

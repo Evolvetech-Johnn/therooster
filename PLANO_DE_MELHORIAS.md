@@ -78,7 +78,7 @@ Backend sugerido: **Supabase** (Postgres, autenticação, tempo real, arquivos),
 - [ ] Iniciar registro da marca no INPI (cliente)
 - [x] Limpar a raiz do repositório e atualizar README e manual
 - [x] Configurar Vitest e CI (lint, teste, build), com Node 24
-- [ ] Enviar a branch ao GitHub e confirmar o CI verde
+- [x] Enviar a branch ao GitHub e confirmar o CI verde
 
 **Pronto quando:** nenhum dado fictício aparece e o CI está verde.
 

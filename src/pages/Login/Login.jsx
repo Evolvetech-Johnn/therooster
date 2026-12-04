@@ -41,6 +41,9 @@ const Login = () => {
             <Link to={isStaff(user) ? getHomePath(user) : '/catalogo'} className="btn btn-primary btn-full">
               {isStaff(user) ? 'Ir para o Painel' : 'Ver Cardápio'}
             </Link>
+            <Link to="/meus-pedidos" className="btn btn-secondary btn-full">
+              Meus Pedidos
+            </Link>
             <button type="button" className="btn btn-secondary btn-full" onClick={logout}>
               Sair
             </button>

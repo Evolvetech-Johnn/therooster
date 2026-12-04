@@ -32,16 +32,20 @@ const Cart = () => {
     }
   };
 
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     if (couponCode.trim() === "") {
       setCouponMessage({ type: "error", text: "Digite um código." });
-    } else if (applyCoupon(couponCode)) {
-      setCouponMessage({
-        type: "success",
-        text: "Cupom aplicado com sucesso!",
-      });
-    } else {
-      setCouponMessage({ type: "error", text: "Cupom inválido." });
+      return;
+    }
+    try {
+      setCouponMessage(
+        (await applyCoupon(couponCode))
+          ? { type: "success", text: "Cupom aplicado com sucesso!" }
+          : { type: "error", text: "Cupom inválido." },
+      );
+    } catch (error) {
+      console.error("Falha ao validar o cupom", error);
+      setCouponMessage({ type: "error", text: "Não foi possível validar o cupom." });
     }
   };
 
@@ -168,6 +172,12 @@ const Cart = () => {
             <span>Total</span>
             <span>{formatCurrency(total)}</span>
           </div>
+
+          {subtotal < storeConfig.minOrder && (
+            <p className="coupon-msg">
+              Pedido mínimo para entrega: {formatCurrency(storeConfig.minOrder)}
+            </p>
+          )}
 
           <button
             className="btn btn-primary btn-full checkout-btn"

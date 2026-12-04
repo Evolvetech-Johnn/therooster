@@ -1,9 +1,23 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import React, { createContext, useState, useEffect, useContext, useCallback } from "react";
 import toast from "react-hot-toast";
 import { readStorage } from "../utils/storage";
 import { refreshSeedImage } from "../utils/productImages";
+import { isRemote } from "../services/supabase";
+import { fetchCouponRate } from "../services/orderApi";
 
-const COUPONS = { ROOSTER10: 0.1 };
+// No modo servidor os cupons vêm do banco; esta lista vale só no modo local
+const LOCAL_COUPONS = { ROOSTER10: 0.1 };
+const NO_COUPON = { code: "", rate: 0 };
+
+const getCouponRate = async (code) =>
+  isRemote ? fetchCouponRate(code) : LOCAL_COUPONS[code] || 0;
+
+const readSavedCoupon = () => {
+  const code = readStorage("theRoosterCoupon", "");
+  if (!code) return NO_COUPON;
+  if (isRemote) return { code, rate: 0 };
+  return LOCAL_COUPONS[code] ? { code, rate: LOCAL_COUPONS[code] } : NO_COUPON;
+};
 
 const CartContext = createContext();
 
@@ -26,15 +40,29 @@ export const CartProvider = ({ children }) => {
       .map(refreshSeedImage),
   );
 
-  const [coupon, setCoupon] = useState(() => {
-    const saved = readStorage("theRoosterCoupon", "");
-    return COUPONS[saved] ? saved : "";
-  });
+  const [coupon, setCoupon] = useState(readSavedCoupon);
+
+  // Confirma no servidor o cupom guardado de uma visita anterior
+  const refreshCoupon = useCallback((code) => {
+    if (!code) return Promise.resolve();
+    return getCouponRate(code).then(
+      (rate) =>
+        setCoupon((current) => {
+          if (current.code !== code) return current;
+          return rate > 0 ? { code, rate } : NO_COUPON;
+        }),
+      (error) => console.error("Falha ao validar o cupom", error),
+    );
+  }, []);
+
+  useEffect(() => {
+    if (isRemote) refreshCoupon(readStorage("theRoosterCoupon", ""));
+  }, [refreshCoupon]);
 
   useEffect(() => {
     try {
       localStorage.setItem("theRoosterCart", JSON.stringify(cartItems));
-      localStorage.setItem("theRoosterCoupon", JSON.stringify(coupon));
+      localStorage.setItem("theRoosterCoupon", JSON.stringify(coupon.code));
     } catch (error) {
       console.error("Failed to save cart to localStorage", error);
     }
@@ -97,15 +125,15 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = ({ silent = false } = {}) => {
     setCartItems([]);
-    setCoupon("");
+    setCoupon(NO_COUPON);
     if (!silent) toast.success("Carrinho esvaziado.");
   };
 
-  const applyCoupon = (code) => {
-    const normalized = code.trim().toUpperCase();
-    const isValid = Boolean(COUPONS[normalized]);
-    setCoupon(isValid ? normalized : "");
-    return isValid;
+  const applyCoupon = async (input) => {
+    const code = input.trim().toUpperCase();
+    const rate = await getCouponRate(code);
+    setCoupon(rate > 0 ? { code, rate } : NO_COUPON);
+    return rate > 0;
   };
 
   const subtotal = cartItems.reduce(
@@ -117,7 +145,7 @@ export const CartProvider = ({ children }) => {
     0,
   );
   // Derivado do subtotal para acompanhar mudanças no carrinho
-  const discount = Math.round(subtotal * (COUPONS[coupon] || 0) * 100) / 100;
+  const discount = Math.round(subtotal * coupon.rate * 100) / 100;
 
   const value = {
     cartItems,
@@ -125,8 +153,10 @@ export const CartProvider = ({ children }) => {
     removeFromCart,
     updateQuantity,
     clearCart,
-    coupon,
+    coupon: coupon.rate > 0 ? coupon.code : "",
     applyCoupon,
+    refreshCoupon,
+    replaceItems: setCartItems,
     discount,
     subtotal,
     totalItems,

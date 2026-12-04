@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
 import {
   CreditCard,
   Banknote,
@@ -12,6 +13,9 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
 import { useOrder } from "../../contexts/OrderContext";
 import { useStore } from "../../contexts/StoreContext";
+import { useProducts } from "../../contexts/ProductContext";
+import { repriceCart } from "../../utils/pricing";
+import { formatAddress, getStepFromStatus, parseMoney, summarizeItems } from "../../utils/orders";
 import { formatCurrency } from "../../utils/formatters";
 import OrderTracker from "../../components/order/OrderTracker";
 import { STORE_INFO } from "../../config/storeInfo";
@@ -20,8 +24,9 @@ import "./Checkout.css";
 import toast from "react-hot-toast";
 
 const Checkout = () => {
-  const { user, isAuthenticated } = useAuth();
-  const { cartItems, subtotal, discount, coupon, clearCart } = useCart();
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const { cartItems, subtotal, discount, coupon, clearCart, replaceItems, refreshCoupon } = useCart();
+  const { products } = useProducts();
   const { addOrder, orders } = useOrder();
   const { storeConfig } = useStore();
   const navigate = useNavigate();
@@ -30,10 +35,13 @@ const Checkout = () => {
   const [success, setSuccess] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("pix");
   const [orderType, setOrderType] = useState("delivery"); // 'delivery' or 'pickup'
-  const [createdOrderUid, setCreatedOrderUid] = useState(null);
+  const [createdOrder, setCreatedOrder] = useState(null);
+  // Reenviar o mesmo pedido usa o mesmo identificador, para não duplicar
+  const lastRequest = useRef({ key: "", id: "" });
 
   // Form States
-  const [phone, setPhone] = useState(user?.phone || "");
+  const [phoneInput, setPhone] = useState(null);
+  const phone = phoneInput ?? user?.phone ?? "";
   const [address, setAddress] = useState({
     cep: "",
     street: "",
@@ -50,6 +58,7 @@ const Checkout = () => {
   const isOpen = storeConfig?.isOpen ?? true;
 
   useEffect(() => {
+    if (isLoading) return; // sessão ainda sendo restaurada
     if (!isAuthenticated) {
       toast.error("Faça login para continuar");
       navigate("/login", { state: { from: "/checkout" } });
@@ -59,11 +68,17 @@ const Checkout = () => {
       toast("Seu carrinho está vazio");
       navigate("/catalogo");
     }
-  }, [isAuthenticated, cartItems, navigate, success]);
+  }, [isLoading, isAuthenticated, cartItems, navigate, success]);
+
+  // A confirmação aparece no topo; o botão de envio fica no fim da página
+  useEffect(() => {
+    if (success) window.scrollTo(0, 0);
+  }, [success]);
 
   const deliveryFee =
     orderType === "delivery" ? (storeConfig?.deliveryFee ?? 5.0) : 0;
   const total = subtotal - discount + deliveryFee;
+  const belowMinimum = orderType === "delivery" && subtotal < (storeConfig?.minOrder ?? 0);
 
   // Input Masking
   const handlePhoneChange = (e) => setPhone(maskPhone(e.target.value));
@@ -105,71 +120,70 @@ const Checkout = () => {
       return;
     }
 
-    setLoading(true);
+    if (belowMinimum) {
+      toast.error(`Pedido mínimo para entrega: ${formatCurrency(storeConfig.minOrder)}`);
+      return;
+    }
 
-    // Simulate API call
-    setTimeout(() => {
-      let fullAddress = "";
-      if (orderType === "delivery") {
-        fullAddress = `${address.street}, ${address.number} - ${address.neighborhood} (${address.cep})${address.complement ? ` - ${address.complement}` : ''}`;
-      } else if (orderType === "dine_in") {
-        fullAddress = `Mesa ${tableNumber}`;
-      } else {
-        fullAddress = "Retirada no Local";
+    if (paymentMethod === "cash" && changeFor.trim()) {
+      const amount = parseMoney(changeFor);
+      if (amount === null || amount < total) {
+        toast.error("Informe um valor para troco igual ou maior que o total.");
+        return;
       }
+    }
 
-      const newOrder = {
-        customer: user?.name || "Cliente",
-        phone: phone,
-        items: cartItems.map((item) => `${item.quantity}x ${item.name}`).join(", "),
-        itemsList: cartItems,
-        total: total,
-        type: orderType,
-        tableNumber: orderType === "dine_in" ? tableNumber : null,
-        paymentMethod: paymentMethod,
-        changeFor: paymentMethod === "cash" ? changeFor : null,
-        observations: orderObservations,
-        address: fullAddress,
-        deliveryFee: deliveryFee,
-        coupon: coupon || null,
-        discount: discount,
-      };
+    const draft = {
+      customerId: user.id,
+      customer: user.name || "Cliente",
+      phone,
+      items: summarizeItems(cartItems),
+      itemsList: cartItems,
+      total,
+      type: orderType,
+      tableNumber: orderType === "dine_in" ? tableNumber : null,
+      paymentMethod,
+      changeFor: paymentMethod === "cash" ? changeFor : null,
+      observations: orderObservations,
+      addressFields: orderType === "delivery" ? address : null,
+      address: formatAddress(orderType, address, tableNumber),
+      deliveryFee,
+      coupon: coupon || null,
+      discount,
+    };
+    const key = JSON.stringify(draft);
+    if (lastRequest.current.key !== key) lastRequest.current = { key, id: uuidv4() };
 
-      const createdOrder = addOrder(newOrder);
-      setCreatedOrderUid(createdOrder.uid);
-
-      setLoading(false);
+    setLoading(true);
+    try {
+      const created = await addOrder({ ...draft, requestId: lastRequest.current.id });
+      setCreatedOrder(created);
       setSuccess(true);
       clearCart({ silent: true });
       toast.success("Pedido realizado com sucesso!");
-    }, 1500);
-  };
-
-  // Get real-time status from context if order exists
-  const currentOrder = createdOrderUid
-    ? orders.find((o) => o.uid === createdOrderUid)
-    : null;
-
-  const getStepFromStatus = (status) => {
-    switch (status) {
-      case "Recebido":
-        return 1;
-      case "Preparando":
-        return 2;
-      case "Pronto":
-        return 3;
-      case "Saiu p/ Entrega":
-      case "Pronto p/ Retirada":
-      case "Entregue":
-      case "Retirado":
-      case "Servido":
-        return 4;
-      default:
-        return 1;
+    } catch (error) {
+      console.error("Falha ao enviar o pedido", error);
+      if (error.code === "RT001") {
+        replaceItems(repriceCart(cartItems, products));
+        refreshCoupon(coupon);
+      }
+      // Mensagens escritas pelo servidor para o cliente; o resto é falha técnica
+      toast.error(
+        ["P0001", "RT001"].includes(error.code)
+          ? error.message
+          : "Não foi possível enviar o pedido. Verifique a conexão e tente de novo.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
-  const currentStep = currentOrder ? getStepFromStatus(currentOrder.status) : 1;
+  // Status em tempo real quando o pedido já está na lista
+  const currentOrder = createdOrder
+    ? orders.find((o) => o.uid === createdOrder.uid) || createdOrder
+    : null;
+
+  const currentStep = getStepFromStatus(currentOrder?.status);
 
   if (success) {
     return (
@@ -188,6 +202,14 @@ const Checkout = () => {
           </p>
 
           <OrderTracker orderType={orderType} currentStep={currentStep} />
+
+          {currentOrder?.trackingToken && (
+            <p>
+              <Link to={`/pedido/${currentOrder.trackingToken}`}>
+                Link para acompanhar este pedido
+              </Link>
+            </p>
+          )}
 
           <div className="success-actions">
             <button
@@ -465,6 +487,12 @@ const Checkout = () => {
               <strong>{formatCurrency(total)}</strong>
             </div>
           </div>
+
+          {belowMinimum && (
+            <p role="alert">
+              Pedido mínimo para entrega: {formatCurrency(storeConfig.minOrder)}
+            </p>
+          )}
 
           <button
             type="submit"

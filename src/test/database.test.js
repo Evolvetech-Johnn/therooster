@@ -1,28 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildSeedSql } from "../../scripts/catalog.mjs";
-
-const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-
-// Imita o que o Supabase já traz pronto, inclusive a concessão ampla padrão
-const SUPABASE_STUB = `
-  create role anon nologin;
-  create role authenticated nologin;
-  create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
-  create schema storage;
-  create table storage.buckets (id text primary key, name text, public boolean);
-  create table storage.objects (id serial primary key, bucket_id text, name text);
-  alter table storage.objects enable row level security;
-  grant usage on schema public, auth, storage to anon, authenticated;
-  grant all on storage.objects to anon, authenticated;
-  grant usage on all sequences in schema storage to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-`;
+import { createDatabase, read } from "./testDatabase";
 
 const ADMIN = "00000000-0000-0000-0000-000000000001";
 const ATTENDANT = "00000000-0000-0000-0000-000000000002";
@@ -30,38 +9,16 @@ const CLIENT = "00000000-0000-0000-0000-000000000003";
 const OTHER = "00000000-0000-0000-0000-000000000004";
 
 let db;
-
-const as = async (userId, sql) => {
-  await db.exec(`set role ${userId ? "authenticated" : "anon"}`);
-  await db.query("select set_config('request.jwt.sub', $1, false)", [userId || ""]);
-  try {
-    return await db.query(sql);
-  } finally {
-    await db.exec("reset role");
-  }
-};
+let as;
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STUB);
-  await db.exec(read("supabase/migrations/0001_base.sql"));
-  await db.exec(read("supabase/seed.sql"));
-
-  for (const [id, email] of [
-    [ADMIN, "admin@teste.local"],
-    [ATTENDANT, "atendente@teste.local"],
-    [CLIENT, "cliente@teste.local"],
-    [OTHER, "outro@teste.local"],
-  ]) {
-    await db.query("insert into auth.users values ($1, $2, $3)", [
-      id,
-      email,
-      { name: email, role: "admin" },
-    ]);
-  }
+  ({ db, as } = await createDatabase([
+    { id: ADMIN, email: "admin@teste.local", role: "admin" },
+    { id: ATTENDANT, email: "atendente@teste.local", role: "attendant" },
+    { id: CLIENT, email: "cliente@teste.local" },
+    { id: OTHER, email: "outro@teste.local" },
+  ]));
   await db.exec(`
-    update public.profiles set role = 'admin' where id = '${ADMIN}';
-    update public.profiles set role = 'attendant' where id = '${ATTENDANT}';
     insert into public.orders (daily_number, customer_id, customer_name, type, payment_method, subtotal, total)
     values (1, '${CLIENT}', 'Cliente', 'pickup', 'pix', 10, 10);
     insert into public.order_items (order_id, product_name, unit_price, quantity)

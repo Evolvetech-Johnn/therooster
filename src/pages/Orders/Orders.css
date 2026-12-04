@@ -1,0 +1,26 @@
+.orders-page {
+  padding: 2rem 0 4rem;
+  min-height: 60vh;
+}
+
+.orders-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.order-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.order-box a:not(.btn) {
+  color: var(--color-primary);
+  font-weight: 600;
+}

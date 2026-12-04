@@ -42,3 +42,35 @@ export const sumRevenue = (orders) =>
   orders
     .filter((order) => order.status !== "Cancelado")
     .reduce((total, order) => total + order.total, 0);
+
+export const formatOrderNumber = (number) => `#${String(number).padStart(3, "0")}`;
+
+export const summarizeItems = (items) =>
+  items.map((item) => `${item.quantity}x ${item.name}`).join(", ");
+
+export const formatAddress = (type, address, tableNumber) => {
+  if (type === "dine_in") return `Mesa ${tableNumber}`;
+  if (type !== "delivery" || !address) return "Retirada no Local";
+  const { street, number, neighborhood, cep, complement } = address;
+  return `${street}, ${number} - ${neighborhood} (${cep})${complement ? ` - ${complement}` : ""}`;
+};
+
+// "R$ 1.050,50" → 1050.5; vazio ou inválido → null
+export const parseMoney = (input) => {
+  let value = String(input ?? "").replace(/[^\d.,]/g, "");
+  if (!value) return null;
+  if (value.includes(",")) value = value.replace(/\./g, "").replace(",", ".");
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+
+export const getStepFromStatus = (status) => {
+  if (status === "Preparando") return 2;
+  if (status === "Pronto") return 3;
+  if (!status || status === "Recebido" || status === "Cancelado") return 1;
+  return 4;
+};
+
+// Pedidos aguardando preparo que ainda não eram conhecidos
+export const findNewOrders = (knownIds, orders) =>
+  orders.filter((order) => order.status === "Recebido" && !knownIds.has(order.uid));

@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import { createAlertSound } from "../../utils/alertSound";
 import { useOrder } from "../../contexts/OrderContext";
 import {
   CheckCircle,
@@ -10,12 +12,15 @@ import {
   ArrowRight,
   XCircle,
   Archive,
+  Bell,
+  BellOff,
 } from "lucide-react";
 import { formatCurrency } from "../../utils/formatters";
 import {
   FINAL_STATUSES,
   ORDER_TYPE_LABELS,
   PAYMENT_LABELS,
+  findNewOrders,
   getNextStatus,
   sumRevenue,
 } from "../../utils/orders";
@@ -152,12 +157,52 @@ const OrderCard = ({ order, onAdvance, onCancel, onArchive }) => {
 };
 
 const OrderManager = () => {
-  const { orders, updateOrderStatus, cancelOrder, archiveOrder, getActiveOrders } =
+  const { orders, isLoaded, loadError, updateOrderStatus, cancelOrder, archiveOrder, getActiveOrders } =
     useOrder();
+  const [soundOn, setSoundOn] = useState(false);
+  const sound = useRef(null);
+  const knownIds = useRef(null);
+
+  // Avisa só o que chegar depois da primeira carga
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (knownIds.current) {
+      const arrived = findNewOrders(knownIds.current, orders);
+      if (arrived.length) {
+        arrived.forEach((order) => toast(`Novo pedido ${order.id} - ${order.customer}`, { icon: "🔔" }));
+        sound.current?.play();
+      }
+    }
+    knownIds.current = new Set(orders.map((order) => order.uid));
+  }, [orders, isLoaded]);
+
+  // O navegador só libera áudio depois de um clique
+  const toggleSound = () => {
+    if (soundOn) {
+      sound.current?.close();
+      sound.current = null;
+    } else {
+      sound.current = createAlertSound();
+      sound.current?.play();
+      if (!sound.current) return toast.error("Este navegador não permite o alerta sonoro.");
+    }
+    setSoundOn(!soundOn);
+  };
+
+  useEffect(() => () => sound.current?.close(), []);
+
+  const run = async (action) => {
+    try {
+      await action();
+    } catch (error) {
+      console.error("Falha ao atualizar o pedido", error);
+      toast.error(error.code === "P0001" ? error.message : "Não foi possível atualizar o pedido.");
+    }
+  };
 
   const handleCancel = (order) => {
     if (window.confirm(`Cancelar o pedido ${order.id} de ${order.customer}?`)) {
-      cancelOrder(order.uid);
+      run(() => cancelOrder(order.uid));
     }
   };
 
@@ -167,6 +212,11 @@ const OrderManager = () => {
         <div>
           <h1>Dashboard de Pedidos</h1>
           <p>Gerencie o fluxo de produção e entrega</p>
+          <button type="button" className="btn btn-outline btn-sm" onClick={toggleSound} aria-pressed={soundOn}>
+            {soundOn ? <Bell size={16} /> : <BellOff size={16} />}{" "}
+            {soundOn ? "Alerta sonoro ligado" : "Ativar alerta sonoro"}
+          </button>
+          {loadError && <p role="alert">Sem conexão com o servidor. A lista pode estar desatualizada.</p>}
         </div>
         <div className="stats-container">
           <div className="stat-card">
@@ -206,9 +256,9 @@ const OrderManager = () => {
                   <OrderCard
                     key={order.uid}
                     order={order}
-                    onAdvance={updateOrderStatus}
+                    onAdvance={(uid, status) => run(() => updateOrderStatus(uid, status))}
                     onCancel={handleCancel}
-                    onArchive={(item) => archiveOrder(item.uid)}
+                    onArchive={(item) => run(() => archiveOrder(item.uid))}
                   />
                 ))}
                 {columnOrders.length === 0 && (

@@ -12,14 +12,12 @@ afterEach(() => {
 });
 
 describe("carrinho", () => {
-  it("recalcula o desconto do cupom quando o carrinho muda", () => {
+  it("recalcula o desconto do cupom quando o carrinho muda", async () => {
     const { result } = renderHook(() => useCart(), { wrapper: CartProvider });
     const item = { id: 1, name: "Balde", price: 100 };
 
     act(() => result.current.addToCart(item));
-    act(() => {
-      result.current.applyCoupon(" rooster10 ");
-    });
+    await act(() => result.current.applyCoupon(" rooster10 "));
     expect(result.current.discount).toBe(10);
 
     act(() => result.current.updateQuantity(1, 3));

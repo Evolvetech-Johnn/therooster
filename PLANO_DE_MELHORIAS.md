@@ -91,11 +91,11 @@ Backend sugerido: **Supabase** (Postgres, autenticação, tempo real, arquivos),
 **Pronto quando:** mudar um preço no painel reflete em outro aparelho e cliente não acessa dados de admin.
 
 ### Sprint 2 — Pedidos de ponta a ponta (2 semanas)
-- [ ] Criar pedido no servidor, com preço, cupom, taxa e pedido mínimo validados lá
-- [ ] Senha diária gerada pelo banco
-- [ ] Painel em tempo real com alerta sonoro
-- [ ] Link de acompanhamento e "Meus pedidos"
-- [ ] Teste automatizado do fluxo cliente → cozinha
+- [x] Criar pedido no servidor, com preço, cupom, taxa e pedido mínimo validados lá
+- [x] Senha diária gerada pelo banco
+- [ ] Painel em tempo real com alerta sonoro — pronto no código; falta validar o tempo real no Supabase
+- [x] Link de acompanhamento e "Meus pedidos"
+- [x] Teste automatizado do fluxo cliente → cozinha (no banco local)
 
 **Pronto quando:** pedido feito no celular aparece no computador da loja em poucos segundos.
 

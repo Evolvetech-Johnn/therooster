@@ -40,3 +40,12 @@ export const calculateUnitPrice = (product, selectedExtras) => {
 
   return total;
 };
+
+// Atualiza o carrinho com os preços atuais e remove o que saiu do cardápio
+export const repriceCart = (items, products) =>
+  items.flatMap((item) => {
+    const product = products.find((p) => String(p.id) === String(item.id));
+    if (!product || product.available === false) return [];
+    const extras = Object.fromEntries((item.selectedExtras || []).map((e) => [e.id, e.quantity]));
+    return [{ ...item, name: product.name, price: calculateUnitPrice(product, extras) }];
+  });

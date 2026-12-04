@@ -23,6 +23,8 @@ import PendingPage from "../pages/Legal/PendingPage";
 import ForgotPassword from "../pages/Login/ForgotPassword";
 import ResetPassword from "../pages/Login/ResetPassword";
 import { STAFF_ROLES } from "../utils/roles";
+import MyOrders from "../pages/Orders/MyOrders";
+import TrackOrder from "../pages/Orders/TrackOrder";
 
 const adminOnly = (page) => (
   <ProtectedRoute roles={["admin"]}>{page}</ProtectedRoute>
@@ -59,6 +61,15 @@ const AppRoutes = () => {
         <Route path="checkout" element={<Checkout />} />
         <Route path="login" element={<Login />} />
         <Route path="cadastro" element={<Register />} />
+        <Route path="pedido/:token" element={<TrackOrder />} />
+        <Route
+          path="meus-pedidos"
+          element={
+            <ProtectedRoute>
+              <MyOrders />
+            </ProtectedRoute>
+          }
+        />
         <Route path="recuperar-senha" element={<ForgotPassword />} />
         <Route path="redefinir-senha" element={<ResetPassword />} />
 

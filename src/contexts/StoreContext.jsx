@@ -1,5 +1,8 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import toast from 'react-hot-toast';
 import { readStorage } from '../utils/storage';
+import { isRemote } from '../services/supabase';
+import { fetchSettings, saveSettings, watchTable } from '../services/catalogApi';
 
 const STORE_KEY = 'therooster_store_config';
 
@@ -23,7 +26,14 @@ export const useStore = () => {
     return context;
 };
 
-export const StoreProvider = ({ children }) => {
+const buildValue = (storeConfig, updateStoreSettings) => ({
+    storeConfig,
+    updateStoreSettings,
+    toggleStoreOpen: () => updateStoreSettings({ isOpen: !storeConfig.isOpen }),
+    isOpen: storeConfig.isOpen,
+});
+
+const LocalStoreProvider = ({ children }) => {
     const [storeConfig, setStoreConfig] = useState(loadConfig);
 
     useEffect(() => {
@@ -38,22 +48,49 @@ export const StoreProvider = ({ children }) => {
         return () => window.removeEventListener('storage', handleStorage);
     }, []);
 
-    const toggleStoreOpen = () => {
-        setStoreConfig(prev => ({ ...prev, isOpen: !prev.isOpen }));
-    };
-
     const updateStoreSettings = (newSettings) => {
         setStoreConfig(prev => ({ ...prev, ...newSettings }));
     };
 
     return (
-        <StoreContext.Provider value={{
-            storeConfig,
-            toggleStoreOpen,
-            updateStoreSettings,
-            isOpen: storeConfig.isOpen
-        }}>
+        <StoreContext.Provider value={buildValue(storeConfig, updateStoreSettings)}>
             {children}
         </StoreContext.Provider>
     );
 };
+
+const RemoteStoreProvider = ({ children }) => {
+    // Fechada até o servidor responder, para não aceitar pedido por engano
+    const [storeConfig, setStoreConfig] = useState({ ...DEFAULT_CONFIG, isOpen: false });
+
+    const reload = useCallback(
+        () =>
+            fetchSettings().then(setStoreConfig, (error) =>
+                console.error('Falha ao carregar a configuração da loja', error),
+            ),
+        [],
+    );
+
+    useEffect(() => {
+        reload();
+        return watchTable('store_settings', reload);
+    }, [reload]);
+
+    const updateStoreSettings = async (newSettings) => {
+        try {
+            setStoreConfig(await saveSettings(newSettings));
+        } catch (error) {
+            console.error('Falha ao salvar a configuração da loja', error);
+            toast.error('Não foi possível salvar. Verifique seu acesso e a conexão.');
+        }
+    };
+
+    return (
+        <StoreContext.Provider value={buildValue(storeConfig, updateStoreSettings)}>
+            {children}
+        </StoreContext.Provider>
+    );
+};
+
+export const StoreProvider = (props) =>
+  isRemote ? <RemoteStoreProvider {...props} /> : <LocalStoreProvider {...props} />;

@@ -1,8 +1,11 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { products as initialProducts, categories } from '../services/mockData';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import { products as initialProducts, categories as localCategories } from '../services/mockData';
 import { v4 as uuidv4 } from 'uuid';
 import { readStorage } from '../utils/storage';
 import { FALLBACK_IMAGE, refreshSeedImage } from '../utils/productImages';
+import { isRemote } from '../services/supabase';
+import { fetchCatalog, insertProduct, patchProduct, removeProduct, watchTable } from '../services/catalogApi';
+import StatusScreen from '../components/common/StatusScreen';
 
 const ProductContext = createContext();
 
@@ -15,7 +18,19 @@ export const useProducts = () => {
     return context;
 };
 
-export const ProductProvider = ({ children }) => {
+// O id da URL é texto e o do cardápio pode ser número
+const sameId = (a, b) => String(a) === String(b);
+
+const buildValue = ({ products, categories, ...actions }) => ({
+    products,
+    categories,
+    ...actions,
+    getProductById: (id) => products.find(p => sameId(p.id, id)),
+    getProductsByCategory: (categoryId) =>
+        categoryId === 'todos' ? products : products.filter(p => p.category === categoryId),
+});
+
+const LocalProductProvider = ({ children }) => {
     // Load from localStorage if available, otherwise use mockData
     const [products, setProducts] = useState(() =>
         readStorage('therooster_products', initialProducts).map(refreshSeedImage)
@@ -26,7 +41,7 @@ export const ProductProvider = ({ children }) => {
         localStorage.setItem('therooster_products', JSON.stringify(products));
     }, [products]);
 
-    const addProduct = (productData) => {
+    const addProduct = async (productData) => {
         const newProduct = {
             id: uuidv4(),
             ...productData,
@@ -36,44 +51,100 @@ export const ProductProvider = ({ children }) => {
         return newProduct;
     };
 
-    const updateProduct = (id, updatedData) => {
-        setProducts(prev => prev.map(prod => 
-            prod.id === id ? { ...prod, ...updatedData } : prod
+    const updateProduct = async (id, updatedData) => {
+        setProducts(prev => prev.map(prod =>
+            sameId(prod.id, id) ? { ...prod, ...updatedData } : prod
         ));
     };
 
-    const deleteProduct = (id) => {
-        setProducts(prev => prev.filter(prod => prod.id !== id));
+    const deleteProduct = async (id) => {
+        setProducts(prev => prev.filter(prod => !sameId(prod.id, id)));
     };
 
-    const getProductById = (id) => {
-        // Handle both string and number IDs (mockData has numbers, uuid produces strings)
-        return products.find(p => String(p.id) === String(id));
-    };
-
-    const getProductsByCategory = (categoryId) => {
-        if (categoryId === 'todos') return products;
-        return products.filter(p => p.category === categoryId);
-    };
-
-    const toggleProductAvailability = (id) => {
-        setProducts(prev => prev.map(prod => 
-            prod.id === id ? { ...prod, available: !prod.available } : prod
+    const toggleProductAvailability = async (id) => {
+        setProducts(prev => prev.map(prod =>
+            sameId(prod.id, id) ? { ...prod, available: !prod.available } : prod
         ));
     };
 
     return (
-        <ProductContext.Provider value={{
+        <ProductContext.Provider value={buildValue({
             products,
-            categories,
+            categories: localCategories,
             addProduct,
             updateProduct,
             deleteProduct,
-            getProductById,
-            getProductsByCategory,
-            toggleProductAvailability
-        }}>
+            toggleProductAvailability,
+        })}>
             {children}
         </ProductContext.Provider>
     );
 };
+
+const RemoteProductProvider = ({ children }) => {
+    const [catalog, setCatalog] = useState(null);
+    const [failed, setFailed] = useState(false);
+
+    const reload = useCallback(
+        () =>
+            fetchCatalog().then(
+                (data) => {
+                    setCatalog(data);
+                    setFailed(false);
+                },
+                (error) => {
+                    console.error('Falha ao carregar o cardápio', error);
+                    setFailed(true);
+                },
+            ),
+        [],
+    );
+
+    useEffect(() => {
+        reload();
+        return watchTable('products', reload);
+    }, [reload]);
+
+    // Mantém a tela atual se uma recarga falhar depois da primeira carga
+    if (!catalog) {
+        return failed
+            ? <StatusScreen message="Não foi possível carregar o cardápio." onRetry={reload} />
+            : <StatusScreen message="Carregando o cardápio..." />;
+    }
+
+    const addProduct = async (data) => {
+        const created = await insertProduct(data);
+        await reload();
+        return created;
+    };
+
+    const updateProduct = async (id, data) => {
+        await patchProduct(id, data);
+        await reload();
+    };
+
+    const deleteProduct = async (id) => {
+        await removeProduct(id);
+        await reload();
+    };
+
+    const toggleProductAvailability = async (id) => {
+        const product = catalog.products.find(p => sameId(p.id, id));
+        if (product) await updateProduct(id, { available: !product.available });
+    };
+
+    return (
+        <ProductContext.Provider value={buildValue({
+            ...catalog,
+            addProduct,
+            updateProduct,
+            deleteProduct,
+            toggleProductAvailability,
+        })}>
+            {children}
+        </ProductContext.Provider>
+    );
+};
+
+export const ProductProvider = (props) =>
+  isRemote ? <RemoteProductProvider {...props} /> : <LocalProductProvider {...props} />;

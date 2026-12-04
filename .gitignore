@@ -23,6 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
+# Variáveis de ambiente e chaves
+.env
+.env.*
+!.env.example
+
 # Saídas temporárias de build, lint e testes
 build_log*.txt
 lint_*.txt

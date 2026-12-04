@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useProducts } from "../../contexts/ProductContext";
 import { useNavigate } from "react-router-dom";
 import { Plus, Search, Edit, Trash } from "lucide-react";
+import toast from "react-hot-toast";
 
 const Inventory = () => {
   const { products, deleteProduct } = useProducts();
@@ -12,9 +13,13 @@ const Inventory = () => {
     product.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  const handleDelete = (id) => {
-    if (window.confirm("Tem certeza que deseja excluir este produto?")) {
-      deleteProduct(id);
+  const handleDelete = async (id) => {
+    if (!window.confirm("Tem certeza que deseja excluir este produto?")) return;
+    try {
+      await deleteProduct(id);
+    } catch (error) {
+      console.error("Falha ao excluir produto", error);
+      toast.error("Não foi possível excluir o produto.");
     }
   };
 

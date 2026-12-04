@@ -83,10 +83,10 @@ Backend sugerido: **Supabase** (Postgres, autenticação, tempo real, arquivos),
 **Pronto quando:** nenhum dado fictício aparece e o CI está verde.
 
 ### Sprint 1 — Base de dados e acesso (2 semanas)
-- [ ] Modelar banco: produtos, categorias, adicionais, pedidos, itens, clientes, configurações, cupons
-- [ ] Autenticação real com perfis (admin, atendente, cliente) e regras de acesso por linha
-- [ ] Migrar cardápio, configurações da loja e imagens para o servidor
-- [ ] Recuperação de senha
+- [x] Modelar banco: produtos, categorias, adicionais, pedidos, itens, clientes, configurações, cupons (`supabase/`)
+- [ ] Autenticação real com perfis (admin, atendente, cliente) e regras de acesso por linha — código e regras prontos e testados localmente; falta validar no projeto Supabase
+- [ ] Migrar cardápio, configurações da loja e imagens para o servidor — carga inicial e envio de fotos prontos; falta criar o projeto e executar (`supabase/README.md`)
+- [ ] Recuperação de senha — telas prontas; falta validar o envio de e-mail
 
 **Pronto quando:** mudar um preço no painel reflete em outro aparelho e cliente não acessa dados de admin.
 
@@ -136,7 +136,7 @@ Backend sugerido: **Supabase** (Postgres, autenticação, tempo real, arquivos),
 
 ## 5. Decisões pendentes
 
-1. Supabase como backend?
+1. ~~Supabase como backend?~~ Decidido em 03/12/2026: sim.
 2. Provedor de pagamento e quem abre a conta (cliente).
 3. WhatsApp: API oficial (custo por mensagem) ou link manual no início.
 4. O aplicativo Android é prioridade antes da Sprint 7?

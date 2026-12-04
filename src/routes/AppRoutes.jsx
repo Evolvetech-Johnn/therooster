@@ -20,6 +20,13 @@ import ProductForm from "../pages/Admin/ProductForm";
 import RawMaterials from "../pages/Admin/RawMaterials";
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 import PendingPage from "../pages/Legal/PendingPage";
+import ForgotPassword from "../pages/Login/ForgotPassword";
+import ResetPassword from "../pages/Login/ResetPassword";
+import { STAFF_ROLES } from "../utils/roles";
+
+const adminOnly = (page) => (
+  <ProtectedRoute roles={["admin"]}>{page}</ProtectedRoute>
+);
 
 const AppRoutes = () => {
   return (
@@ -28,19 +35,19 @@ const AppRoutes = () => {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute adminOnly={true}>
+          <ProtectedRoute roles={STAFF_ROLES}>
             <AdminLayout />
           </ProtectedRoute>
         }
       >
-        <Route index element={<Admin />} /> {/* Default Dashboard */}
-        <Route path="produtos/novo" element={<ProductForm />} />
-        <Route path="produtos/editar/:id" element={<ProductForm />} />
+        <Route index element={adminOnly(<Admin />)} /> {/* Default Dashboard */}
+        <Route path="produtos/novo" element={adminOnly(<ProductForm />)} />
+        <Route path="produtos/editar/:id" element={adminOnly(<ProductForm />)} />
         <Route path="pedidos" element={<OrderManager />} />
-        <Route path="financeiro" element={<Financials />} />
-        <Route path="cardapio" element={<Inventory />} />
-        <Route path="estoque" element={<RawMaterials />} />
-        <Route path="metricas" element={<Metrics />} />
+        <Route path="financeiro" element={adminOnly(<Financials />)} />
+        <Route path="cardapio" element={adminOnly(<Inventory />)} />
+        <Route path="estoque" element={adminOnly(<RawMaterials />)} />
+        <Route path="metricas" element={adminOnly(<Metrics />)} />
       </Route>
 
       <Route path="/" element={<Layout />}>
@@ -52,6 +59,8 @@ const AppRoutes = () => {
         <Route path="checkout" element={<Checkout />} />
         <Route path="login" element={<Login />} />
         <Route path="cadastro" element={<Register />} />
+        <Route path="recuperar-senha" element={<ForgotPassword />} />
+        <Route path="redefinir-senha" element={<ResetPassword />} />
 
         <Route
           path="politica-de-privacidade"

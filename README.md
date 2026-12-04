@@ -19,6 +19,10 @@ npm run dev
 
 Abre em http://localhost:5173. As credenciais de teste aparecem na tela de login apenas em desenvolvimento.
 
+## Servidor (Supabase)
+
+Sem variáveis de ambiente o app roda em **modo local**, como descrito acima. Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` definidas, login, cardápio e configuração da loja passam a vir do servidor; pedidos e estoque ainda ficam no navegador. Passo a passo em [supabase/README.md](supabase/README.md).
+
 ## Scripts
 
 | Comando | Função |

@@ -10,12 +10,15 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:seed": "node scripts/generate-seed.mjs",
+    "db:upload-images": "node scripts/upload-images.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.2",
     "@capacitor/cli": "^8.0.2",
     "@capacitor/core": "^8.0.2",
+    "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",
     "react": "^19.2.0",
@@ -27,6 +30,7 @@
     "uuid": "^13.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^9.39.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

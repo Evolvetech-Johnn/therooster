@@ -1,27 +1,23 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import StatusScreen from '../common/StatusScreen';
+import { getHomePath } from '../../utils/roles';
 
-const ProtectedRoute = ({ children, adminOnly = false }) => {
+// Esconde telas; quem protege os dados são as regras de acesso do banco
+const ProtectedRoute = ({ children, roles }) => {
   const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return <div style={{ 
-        height: '100vh', 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center',
-        background: 'var(--bg-body)',
-        color: 'var(--text-main)'
-    }}>Carregando...</div>;
+    return <StatusScreen message="Carregando..." />;
   }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  if (adminOnly && user?.role !== 'admin') {
-    return <Navigate to="/" replace />;
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to={getHomePath(user)} replace />;
   }
 
   return children;

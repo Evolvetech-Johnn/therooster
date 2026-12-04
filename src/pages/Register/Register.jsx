@@ -12,6 +12,7 @@ const Register = () => {
       confirmPassword: ''
   });
   const [error, setError] = useState('');
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const { register, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,12 +34,28 @@ const Register = () => {
     }
 
     const result = await register(formData);
-    if (result.success) {
-      navigate(location.state?.from || '/');
+    if (!result.success) {
+      setError(result.message || 'Erro ao criar conta. Tente novamente.');
+    } else if (result.needsConfirmation) {
+      setConfirmationSent(true);
     } else {
-      setError('Erro ao criar conta. Tente novamente.');
+      navigate(location.state?.from || '/');
     }
   };
+
+  if (confirmationSent) {
+    return (
+      <div className="container login-container">
+        <div className="login-card">
+          <h2>Confirme seu e-mail</h2>
+          <p>Enviamos um link para <strong>{formData.email}</strong>. Depois de confirmar, é só entrar.</p>
+          <div className="login-footer">
+            <p><Link to="/login">Ir para o login</Link></p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container login-container">

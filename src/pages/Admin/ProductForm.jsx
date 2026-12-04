@@ -7,9 +7,9 @@ import toast from 'react-hot-toast';
 const ProductFormContent = ({ id }) => {
     const navigate = useNavigate();
     const { getProductById, addProduct, updateProduct, deleteProduct, categories } = useProducts();
-    
+
     const isEditing = !!id;
-    
+
     const product = isEditing ? getProductById(id) : null;
 
     const [formData, setFormData] = useState(() => ({
@@ -20,7 +20,9 @@ const ProductFormContent = ({ id }) => {
         image: product?.image || ''
     }));
 
-    if (isEditing && !product) {
+    const [isSaving, setIsSaving] = useState(false);
+
+    if (isEditing && !product && !isSaving) {
         return <Navigate to="/admin/cardapio" replace />;
     }
 
@@ -32,9 +34,23 @@ const ProductFormContent = ({ id }) => {
         }));
     };
 
+    // Só confirma e sai da tela depois que a gravação der certo
+    const save = async (action, successMessage, destination) => {
+        setIsSaving(true);
+        try {
+            await action();
+            toast.success(successMessage);
+            navigate(destination);
+        } catch (error) {
+            console.error('Falha ao gravar produto', error);
+            toast.error('Não foi possível salvar. Verifique seu acesso e a conexão.');
+            setIsSaving(false);
+        }
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        
+
         const priceNumber = parseFloat(formData.price);
         if (isNaN(priceNumber)) {
             toast.error('Preço inválido');
@@ -47,21 +63,15 @@ const ProductFormContent = ({ id }) => {
         };
 
         if (isEditing) {
-            updateProduct(id, productData);
-            toast.success('Produto atualizado com sucesso!');
+            save(() => updateProduct(id, productData), 'Produto atualizado com sucesso!', '/admin');
         } else {
-            addProduct(productData);
-            toast.success('Produto criado com sucesso!');
+            save(() => addProduct(productData), 'Produto criado com sucesso!', '/admin');
         }
-        
-        navigate('/admin');
     };
 
     const handleDelete = () => {
         if (window.confirm('Tem certeza que deseja excluir este produto?')) {
-            deleteProduct(id);
-            toast.success('Produto excluído');
-            navigate('/admin/cardapio');
+            save(() => deleteProduct(id), 'Produto excluído', '/admin/cardapio');
         }
     };
 
@@ -75,7 +85,7 @@ const ProductFormContent = ({ id }) => {
                     <h1>{isEditing ? 'Editar Produto' : 'Novo Produto'}</h1>
                 </div>
                 {isEditing && (
-                    <button 
+                    <button
                         onClick={handleDelete}
                         className="btn btn-danger btn-sm"
                         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
@@ -97,11 +107,11 @@ const ProductFormContent = ({ id }) => {
                             required
                             placeholder="Ex: X-Bacon"
                             className="form-control"
-                            style={{ 
-                                width: '100%', 
-                                padding: '0.75rem', 
-                                background: 'var(--bg-input)', 
-                                border: '1px solid var(--color-accent)', 
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem',
+                                background: 'var(--bg-input)',
+                                border: '1px solid var(--color-accent)',
                                 color: 'var(--text-main)',
                                 borderRadius: 'var(--radius-md)'
                             }}
@@ -118,11 +128,11 @@ const ProductFormContent = ({ id }) => {
                             rows="4"
                             placeholder="Ex: Pão, hambúrguer, queijo..."
                             className="form-control"
-                            style={{ 
-                                width: '100%', 
-                                padding: '0.75rem', 
-                                background: 'var(--bg-input)', 
-                                border: '1px solid var(--color-accent)', 
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem',
+                                background: 'var(--bg-input)',
+                                border: '1px solid var(--color-accent)',
                                 color: 'var(--text-main)',
                                 borderRadius: 'var(--radius-md)'
                             }}
@@ -142,11 +152,11 @@ const ProductFormContent = ({ id }) => {
                                 min="0"
                                 placeholder="0.00"
                                 className="form-control"
-                                style={{ 
-                                    width: '100%', 
-                                    padding: '0.75rem', 
-                                    background: 'var(--bg-input)', 
-                                    border: '1px solid var(--color-accent)', 
+                                style={{
+                                    width: '100%',
+                                    padding: '0.75rem',
+                                    background: 'var(--bg-input)',
+                                    border: '1px solid var(--color-accent)',
                                     color: 'var(--text-main)',
                                     borderRadius: 'var(--radius-md)'
                                 }}
@@ -160,11 +170,11 @@ const ProductFormContent = ({ id }) => {
                                 value={formData.category}
                                 onChange={handleChange}
                                 className="form-control"
-                                style={{ 
-                                    width: '100%', 
-                                    padding: '0.75rem', 
-                                    background: 'var(--bg-input)', 
-                                    border: '1px solid var(--color-accent)', 
+                                style={{
+                                    width: '100%',
+                                    padding: '0.75rem',
+                                    background: 'var(--bg-input)',
+                                    border: '1px solid var(--color-accent)',
                                     color: 'var(--text-main)',
                                     borderRadius: 'var(--radius-md)'
                                 }}
@@ -182,9 +192,9 @@ const ProductFormContent = ({ id }) => {
                     <div className="form-group" style={{ marginTop: '1rem' }}>
                         <label>URL da Imagem (Opcional)</label>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
-                             <div style={{ 
-                                 display: 'flex', 
-                                 alignItems: 'center', 
+                             <div style={{
+                                 display: 'flex',
+                                 alignItems: 'center',
                                  justifyContent: 'center',
                                  width: '40px',
                                  background: 'var(--bg-card)',
@@ -200,11 +210,11 @@ const ProductFormContent = ({ id }) => {
                                 onChange={handleChange}
                                 placeholder="https://..."
                                 className="form-control"
-                                style={{ 
-                                    width: '100%', 
-                                    padding: '0.75rem', 
-                                    background: 'var(--bg-input)', 
-                                    border: '1px solid var(--color-accent)', 
+                                style={{
+                                    width: '100%',
+                                    padding: '0.75rem',
+                                    background: 'var(--bg-input)',
+                                    border: '1px solid var(--color-accent)',
                                     color: 'var(--text-main)',
                                     borderRadius: 'var(--radius-md)'
                                 }}
@@ -213,8 +223,9 @@ const ProductFormContent = ({ id }) => {
                     </div>
 
                     <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'flex-end' }}>
-                        <button 
-                            type="submit" 
+                        <button
+                            type="submit"
+                            disabled={isSaving}
                             className="btn btn-primary"
                             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 2rem' }}
                         >

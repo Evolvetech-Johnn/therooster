@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { isRemote } from '../../services/supabase';
+import { getHomePath, isStaff } from '../../utils/roles';
 import './Login.css';
 
 const Login = () => {
@@ -16,8 +18,8 @@ const Login = () => {
     setError('');
     const result = await login(email, password);
     if (result.success) {
-      if (result.user.role === 'admin') {
-        navigate('/admin');
+      if (isStaff(result.user)) {
+        navigate(getHomePath(result.user));
       } else {
         const destination = location.state?.from || '/';
         navigate(destination);
@@ -36,8 +38,8 @@ const Login = () => {
             Você está conectado como <strong>{user.name}</strong> ({user.email}).
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '1.5rem' }}>
-            <Link to={user.role === 'admin' ? '/admin' : '/catalogo'} className="btn btn-primary btn-full">
-              {user.role === 'admin' ? 'Ir para o Painel' : 'Ver Cardápio'}
+            <Link to={isStaff(user) ? getHomePath(user) : '/catalogo'} className="btn btn-primary btn-full">
+              {isStaff(user) ? 'Ir para o Painel' : 'Ver Cardápio'}
             </Link>
             <button type="button" className="btn btn-secondary btn-full" onClick={logout}>
               Sair
@@ -79,9 +81,10 @@ const Login = () => {
           </button>
         </form>
         <div className="login-footer">
+            {isRemote && <p><Link to="/recuperar-senha">Esqueci minha senha</Link></p>}
             <p>Não tem conta? <Link to="/cadastro" state={location.state}>Cadastre-se</Link></p>
             {/* Credenciais de teste: visíveis apenas no ambiente de desenvolvimento */}
-            {import.meta.env.DEV && (
+            {import.meta.env.DEV && !isRemote && (
               <>
                 <p className="hint">Admin: admin@rooster.com / Rooster@2026</p>
                 <p className="hint">Cliente: cliente@rooster.com / Rooster@2026</p>

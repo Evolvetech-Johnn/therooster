@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { CartProvider, useCart } from "../contexts/CartContext";
 import { OrderProvider, useOrder } from "../contexts/OrderContext";
+import { ProductProvider, useProducts } from "../contexts/ProductContext";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -26,6 +27,18 @@ describe("carrinho", () => {
 
     act(() => result.current.clearCart({ silent: true }));
     expect(result.current.coupon).toBe("");
+  });
+});
+
+describe("cardápio", () => {
+  it("edita um produto pelo id em texto vindo da URL", async () => {
+    const { result } = renderHook(() => useProducts(), { wrapper: ProductProvider });
+
+    await act(() => result.current.updateProduct("4", { price: 40 }));
+    expect(result.current.getProductById(4).price).toBe(40);
+
+    await act(() => result.current.deleteProduct("4"));
+    expect(result.current.getProductById(4)).toBeUndefined();
   });
 });
 

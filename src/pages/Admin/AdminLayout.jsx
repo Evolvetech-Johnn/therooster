@@ -14,7 +14,7 @@ import {
 import "./Admin.css"; // Reusing/Extending Admin CSS
 
 const AdminLayout = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -52,6 +52,9 @@ const AdminLayout = () => {
     },
   ];
 
+  const visibleItems =
+    user?.role === "admin" ? navItems : navItems.filter((item) => item.path === "/admin/pedidos");
+
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
@@ -59,7 +62,7 @@ const AdminLayout = () => {
           <h2>Admin Panel</h2>
         </div>
         <nav className="sidebar-nav">
-          {navItems.map((item) => (
+          {visibleItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useProducts } from '../../contexts/ProductContext';
 import ProductCard from '../../components/product/ProductCard';
-import { categories } from '../../services/mockData';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatters';
@@ -10,7 +9,7 @@ import '../Home/Home.css'; // Reusing Home styles for consistency
 import './Menu.css';
 
 const Menu = () => {
-  const { products } = useProducts();
+  const { products, categories } = useProducts();
   const [activeCategory, setActiveCategory] = useState('todos');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
